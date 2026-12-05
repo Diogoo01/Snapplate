@@ -46,3 +46,7 @@ __pycache__/
 # Spike S3: virtual environment and generated results
 spike-s3/.venv/
 spike-s3/results/
+
+# --- Avaliações da LLM: ambiente e resultados locais ---
+evals/.venv/
+evals/results/

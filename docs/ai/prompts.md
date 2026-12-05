@@ -11,8 +11,8 @@ deve ser acompanhada de uma nova execução das avaliações ([evals.md](evals.m
 - **Modelo:** `gemini-3.5-flash-lite`, temperatura 0.
 - **Entrada:** uma foto (JPEG).
 - **Formato de saída (schema):** [`spike-s3/schema.json`](../../spike-s3/schema.json), enviado em `responseJsonSchema` ([ADR-010](../decisions.md#adr-010--formato-da-resposta-json-schema-na-api--validação-na-app)).
-- **Texto do prompt:** `PROMPT` em [`spike-s3/run.py`](../../spike-s3/run.py).
-- **Resultado das avaliações:** 50/50 respostas válidas; acerto médio 64 % (72 % sem schema) ([spike 003](../spikes/003-structured-output.md)).
+- **Texto do prompt:** [`evals/prompts/identify-ingredients-v3.txt`](../../evals/prompts/identify-ingredients-v3.txt).
+- **Resultado das avaliações:** 36/36 válidas; acerto 79 % (65 % nas fotos com vários itens); fotos más não detetadas ([evals.md](evals.md#histórico)).
 - **Alterações face à v2:** regras para `quantity` (número + unidade de uma lista fixa) e para `photoQuality`; schema na API.
 
 ### identify-ingredients — v2 (spike S1)
