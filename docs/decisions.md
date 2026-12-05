@@ -19,6 +19,7 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | [008](#adr-008--ci-um-único-job-gradle-no-github-actions) | CI: um único job Gradle no GitHub Actions | Aceite | 2026-11-24 |
 | [009](#adr-009--modelo-de-visão-gemini-35-flash-lite-via-gemini-api) | Modelo de visão: Gemini 3.5 Flash-Lite via Gemini API | Aceite | 2026-11-25 |
 | [010](#adr-010--formato-da-resposta-json-schema-na-api--validação-na-app) | Formato da resposta: JSON Schema na API + validação na app | Aceite | 2026-11-27 |
+| [011](#adr-011--avaliação-da-llm-script-próprio-em-evals) | Avaliação da LLM: script próprio em `evals/` | Aceite | 2026-12-05 |
 
 ## Decisões por tomar
 | ID | Decisão | Depende de |
@@ -37,7 +38,6 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | D17 | Testes de UI | S8 |
 | D18 | Lint e formatação | — |
 | D20 | Atualização de dependências | — |
-| D21 | Avaliação da LLM (evals) | S1 |
 | D-DIAG | Ferramenta de diagramas | — |
 
 ---
@@ -370,3 +370,40 @@ Schema enviado na API.
 - A melhoria do acerto passa a ser trabalho de prompt, medido pelas
   avaliações (D21).
 - `photoQuality` só é usado na app depois de testado com fotos más.
+
+---
+
+## ADR-011 — Avaliação da LLM: script próprio em `evals/`
+- **Estado:** Aceite
+- **Data:** 2026-12-05
+- **Issue:** #20
+- **Spikes relacionados:** [001](spikes/001-gemini-vision.md), [003](spikes/003-structured-output.md)
+
+### Contexto
+Cada mudança de prompt, schema ou modelo tem de ser medida da mesma forma
+(decisão D21). Os spikes S1 e S3 mostraram que a mesma foto dá resultados
+diferentes de chamada para chamada, por isso uma só corrida não chega.
+
+### Opções consideradas
+1. **Script próprio em `evals/`** (evolução dos scripts dos spikes) — já
+   funciona; uma só dependência (`jsonschema`); percebe-se cada linha.
+   Contra: somos nós a manter; sem interface para comparar versões.
+2. **Promptfoo** — ferramenta open source muito usada; comparação lado a lado,
+   cache, relatórios e CI. Contra: mais uma ferramenta (Node.js); a métrica de
+   acerto com sinónimos tem de ser escrita à parte; exigia um spike.
+3. **Plataforma alojada (Langfuse, Braintrust)** — painéis e histórico.
+   Contra: fotos pessoais num serviço externo; conta; excessivo nesta fase.
+
+### Decisão
+**Script próprio em `evals/`** (opção 1). O Promptfoo pode ser revisto mais
+tarde (nova ADR) se o script ficar difícil de manter.
+
+### Consequências
+- Conjunto de teste: 12 fotos (7 de frigorífico/despensa, 5 de um só produto,
+  1 delas tremida), cada uma corrida 3 vezes. Fotos fora do git.
+- Métricas: acerto (geral e nas fotos com vários itens), extras, respostas
+  válidas, deteção de fotos más, latência. Ver [ai/evals.md](ai/evals.md).
+- Corre-se à mão sempre que mudam o prompt, o schema ou o modelo; os resumos
+  relevantes ficam no histórico de `docs/ai/evals.md`.
+- Os scripts dos spikes (`spike-s1/`, `spike-s3/`) ficam como registo e não
+  são mantidos.

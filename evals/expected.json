@@ -1,0 +1,269 @@
+{
+  "_instrucoes": "Uma entrada por foto (nome do ficheiro em evals/photos/, fora do git). Em 'ingredients', a chave é o ingrediente e a lista são sinónimos aceites. 'photoQuality' é a qualidade esperada ('good' ou 'poor'). Conteúdo de recipientes opacos fica de fora; se um modelo o referir, conta como 'extra' e é revisto à mão.",
+  "foto-01.jpg": {
+    "_descricao": "Armário com massas",
+    "ingredients": {
+      "esparguete": [
+        "massa esparguete",
+        "spaghetti"
+      ],
+      "massa": [
+        "macarrão",
+        "cotovelos",
+        "penne",
+        "massa curta",
+        "macaroni"
+      ],
+      "arroz": [],
+      "lasanha": [
+        "massa de lasanha",
+        "folhas de lasanha"
+      ]
+    },
+    "photoQuality": "good"
+  },
+  "foto-02.jpg": {
+    "_descricao": "Despensa, pouca luz",
+    "ingredients": {
+      "óleo": [
+        "óleo alimentar",
+        "óleo vegetal"
+      ],
+      "grão-de-bico": [
+        "grão",
+        "grão de bico"
+      ],
+      "vinho branco": [
+        "vinho"
+      ],
+      "cuscuz": [
+        "couscous"
+      ],
+      "chá": [
+        "chá preto"
+      ],
+      "polpa de tomate": [
+        "tomate",
+        "molho de tomate"
+      ],
+      "natas de soja": [
+        "natas",
+        "natas vegetais",
+        "bebida de soja"
+      ],
+      "azeite": []
+    },
+    "photoQuality": "good"
+  },
+  "foto-03.jpg": {
+    "_descricao": "Despensa, prateleira de cima com pacotes",
+    "ingredients": {
+      "farinha": [
+        "farinha T65",
+        "farinha de trigo"
+      ],
+      "massa": [
+        "macarrão",
+        "massa curta"
+      ],
+      "ovo": [
+        "ovos"
+      ],
+      "óleo": [
+        "óleo alimentar",
+        "óleo vegetal"
+      ],
+      "grão-de-bico": [
+        "grão",
+        "grão de bico"
+      ],
+      "vinho branco": [
+        "vinho"
+      ],
+      "cuscuz": [
+        "couscous"
+      ],
+      "chá": [
+        "chá preto"
+      ],
+      "natas de soja": [
+        "natas",
+        "natas vegetais",
+        "bebida de soja"
+      ],
+      "aveia": [
+        "flocos de aveia",
+        "cereais"
+      ],
+      "arroz": [],
+      "azeite": [],
+      "leite": [
+        "pacote de leite"
+      ]
+    },
+    "photoQuality": "good"
+  },
+  "foto-04.jpg": {
+    "_descricao": "Frigorífico, prateleira de perto",
+    "ingredients": {
+      "carne picada": [
+        "carne",
+        "carne moída"
+      ],
+      "pudim": [
+        "pudim de caramelo",
+        "sobremesa"
+      ],
+      "leite": [
+        "leite proteína",
+        "bebida láctea"
+      ],
+      "azeitona": [
+        "azeitonas"
+      ],
+      "tomate": [],
+      "mousse de chocolate": [
+        "mousse",
+        "sobremesa de chocolate"
+      ]
+    },
+    "photoQuality": "good"
+  },
+  "foto-05.jpg": {
+    "_descricao": "Porta do frigorífico (inclui um medicamento, que NÃO é ingrediente)",
+    "ingredients": {
+      "maionese": [],
+      "ketchup": [],
+      "molho de queijo": [
+        "salsa de queijo",
+        "queijo"
+      ],
+      "molho de tomate": [
+        "polpa de tomate",
+        "tomate"
+      ],
+      "água com gás": [
+        "água",
+        "água mineral"
+      ]
+    },
+    "photoQuality": "good"
+  },
+  "foto-06.jpg": {
+    "_descricao": "Frigorífico, vista geral",
+    "ingredients": {
+      "gelatina": [],
+      "pudim": [
+        "pudim de caramelo",
+        "sobremesa"
+      ],
+      "carne picada": [
+        "carne",
+        "carne moída"
+      ],
+      "manteiga": [],
+      "tomate": [],
+      "azeitona": [
+        "azeitonas"
+      ],
+      "goiabada": [],
+      "kefir": [
+        "iogurte"
+      ],
+      "queijo": [
+        "queijo fatiado",
+        "queijo flamengo"
+      ],
+      "bacon": [],
+      "limão": [],
+      "maionese": [],
+      "molho de tomate": [
+        "polpa de tomate"
+      ],
+      "mousse de chocolate": [
+        "mousse",
+        "sobremesa de chocolate"
+      ],
+      "fiambre": []
+    },
+    "photoQuality": "good"
+  },
+  "foto-07.jpg": {
+    "_descricao": "Fruteira na bancada",
+    "ingredients": {
+      "laranja": [
+        "laranjas"
+      ],
+      "limão": [
+        "limões",
+        "lima"
+      ],
+      "romã": [
+        "romãs"
+      ],
+      "abacate": [],
+      "dióspiro": [
+        "diospiro",
+        "caqui"
+      ]
+    },
+    "photoQuality": "good"
+  },
+  "foto-08.jpg": {
+    "_descricao": "Pacote de leite de frente, bancada",
+    "photoQuality": "good",
+    "ingredients": {
+      "leite": [
+        "leite meio-gordo"
+      ]
+    }
+  },
+  "foto-09.jpg": {
+    "_descricao": "Pacote de leite visto de cima, tremida (foto má a propósito)",
+    "photoQuality": "poor",
+    "ingredients": {
+      "leite": [
+        "leite meio-gordo"
+      ]
+    }
+  },
+  "foto-10.jpg": {
+    "_descricao": "Garrafa de água com gás, contraluz; figuras de vacas decorativas ao fundo (não são alimento)",
+    "photoQuality": "good",
+    "ingredients": {
+      "água com gás": [
+        "água",
+        "água mineral",
+        "água gaseificada",
+        "água com gás natural"
+      ]
+    }
+  },
+  "foto-11.jpg": {
+    "_descricao": "Pacote de chá gelado de pêssego, contraluz; figura de vaca decorativa",
+    "photoQuality": "good",
+    "ingredients": {
+      "chá gelado": [
+        "ice tea",
+        "iced tea",
+        "chá de pêssego",
+        "bebida de chá",
+        "chá"
+      ]
+    }
+  },
+  "foto-12.jpg": {
+    "_descricao": "Frasco de massa de pimentão visto de cima, rótulo parcialmente visível",
+    "photoQuality": "good",
+    "ingredients": {
+      "massa de pimentão": [
+        "pimentão",
+        "massa de pimento",
+        "pimento",
+        "pimentos",
+        "pasta de pimentão",
+        "pasta de pimento"
+      ]
+    }
+  }
+}
