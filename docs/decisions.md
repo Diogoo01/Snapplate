@@ -21,6 +21,7 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | [010](#adr-010--formato-da-resposta-json-schema-na-api--validação-na-app) | Formato da resposta: JSON Schema na API + validação na app | Aceite | 2026-11-27 |
 | [011](#adr-011--avaliação-da-llm-script-próprio-em-evals) | Avaliação da LLM: script próprio em `evals/` | Aceite | 2026-12-05 |
 | [012](#adr-012--proteção-da-chave-backend-próprio) | Proteção da chave: backend próprio | Aceite | 2026-12-07 |
+| [013](#adr-013--backend-cloudflare-workers--typescript) | Backend: Cloudflare Workers + TypeScript | Aceite | 2026-12-07 |
 
 ## Decisões por tomar
 | ID | Decisão | Depende de |
@@ -460,3 +461,48 @@ Sobre o `google-services.json` (critério do S5):
   revelar caro de manter, o AI Logic é o plano B (nova ADR).
 - `.gitignore` mantém `google-services.json`; se o CI precisar dele, vem de
   um GitHub Secret em base64.
+
+## ADR-013 — Backend: Cloudflare Workers + TypeScript
+- **Estado:** Aceite
+- **Data:** 2026-12-07
+- **Issue:** #22
+- **Spikes relacionados:** [012](spikes/012-backend.md), [005](spikes/005-firebase-ai-logic.md)
+
+### Contexto
+O [ADR-012](#adr-012--proteção-da-chave-backend-próprio) decidiu ter um
+backend próprio a guardar a chave do Gemini, mas deixou a plataforma, a
+linguagem, o Docker e a forma de verificar a app para o spike S12. Só
+serviços com plano gratuito utilizável sem pagar.
+
+### Opções consideradas
+1. **Cloudflare Workers + TypeScript**: sem cartão, 100 000 pedidos/dia,
+   não adormece, arranque em milissegundos. Contra: linguagem nova; limite
+   de 10 ms de CPU por pedido; sem Docker.
+2. **Render + Kotlin (Ktor) em Docker**: sem cartão, mesma linguagem da app,
+   aprende-se Docker. Contra: adormece após 15 min e o pedido seguinte
+   espera ~1 min; pode reiniciar a qualquer momento.
+3. **Google Cloud Run + Kotlin em Docker**: arranque rápido e quota
+   generosa. Contra: exige conta de faturação com cartão.
+
+### Decisão
+**Cloudflare Workers + TypeScript** (opção 1). O Worker verifica o token do
+Firebase App Check (JWT, chaves públicas da Google) e reencaminha a foto
+para o Gemini com o `pipeTo` nativo, sem a ler, para ficar dentro dos 10 ms
+de CPU. **Sem Docker.**
+
+### Consequências
+- A app envia a foto em base64 no corpo, com `X-Photo-Type` e
+  `X-Firebase-AppCheck`; o Worker responde `401` sem token válido e
+  `503 model_busy` / `429 quota_exceeded` quando o Gemini não pode
+  responder.
+- **Risco aceite:** o Worker não valida a foto. Quem tiver um token válido
+  do App Check pode alterar o pedido ao Gemini. **Antes de publicar** a app
+  testa-se o envio pela Files API do Gemini, que elimina este risco.
+- A chave fica em `wrangler secret`; `.dev.vars` (testes locais) fica fora
+  do git.
+- O prompt e o schema continuam numa só fonte (`evals/`), importados pelo
+  Worker.
+- A app continua a precisar do Firebase (App Check), por isso mantém-se o
+  `google-services.json` fora do git (ADR-012).
+- Aprende-se TypeScript e o modelo serverless; o Docker fica fora do
+  projeto por agora.

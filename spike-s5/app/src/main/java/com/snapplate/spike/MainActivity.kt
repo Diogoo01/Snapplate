@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 
 private const val TAG = "SnapplateSpike"
 
-/** Spike S5 (#6): pick a photo, send it through Firebase AI Logic, show the raw JSON. */
+/** Spikes S5 (#6) and S12 (#22): pick a photo, send it to Gemini, show the raw JSON. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,21 +59,31 @@ private fun SpikeScreen(modifier: Modifier = Modifier) {
     var status by remember { mutableStateOf("Escolhe uma foto para enviar ao Gemini via Firebase AI Logic.") }
     var busy by remember { mutableStateOf(false) }
 
+    // S5: Firebase AI Logic; S12: our backend (with or without App Check token).
+    var mode by remember { mutableStateOf(Mode.FIREBASE_AI_LOGIC) }
+
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
         busy = true
-        status = "A enviar…"
+        status = "A enviar (${mode.label})…"
         scope.launch {
             val started = System.currentTimeMillis()
             status = try {
-                val bitmap = loadBitmap(context.contentResolver, uri)
-                val json = IngredientRecognizer.recognize(bitmap)
+                val json = when (mode) {
+                    Mode.FIREBASE_AI_LOGIC -> IngredientRecognizer.recognize(loadBitmap(context.contentResolver, uri))
+                    Mode.BACKEND, Mode.BACKEND_NO_TOKEN -> {
+                        val bytes = context.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+                        val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
+                        BackendClient.identify(bytes, mime, withAppCheck = mode == Mode.BACKEND)
+                    }
+                }
                 val seconds = (System.currentTimeMillis() - started) / 1000.0
-                Log.i(TAG, "OK in ${seconds}s: $json")
-                "OK em ${"%.1f".format(seconds)} s\n\n$json"
+                Log.i(TAG, "OK [${mode.label}] in ${seconds}s: $json")
+                "OK [${mode.label}] em ${"%.1f".format(seconds)} s\n\n$json"
             } catch (e: Exception) {
-                Log.e(TAG, "Request failed", e)
-                "ERRO (${e::class.simpleName}):\n${e.message}"
+                val seconds = (System.currentTimeMillis() - started) / 1000.0
+                Log.e(TAG, "Request failed [${mode.label}] after ${seconds}s", e)
+                "ERRO [${mode.label}] (${e::class.simpleName}):\n${e.message}"
             }
             busy = false
         }
@@ -83,13 +93,25 @@ private fun SpikeScreen(modifier: Modifier = Modifier) {
         modifier = modifier.padding(16.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Snapplate — spike S5", style = MaterialTheme.typography.titleLarge)
-        Button(
-            enabled = !busy,
-            onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-        ) { Text("Escolher foto") }
+        Text("Snapplate — spikes S5 / S12", style = MaterialTheme.typography.titleLarge)
+        Text("Backend: ${BuildConfig.BACKEND_URL}", style = MaterialTheme.typography.bodySmall)
+        Mode.entries.forEach { option ->
+            Button(
+                enabled = !busy,
+                onClick = {
+                    mode = option
+                    picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                },
+            ) { Text(option.label) }
+        }
         Text(status, style = MaterialTheme.typography.bodySmall)
     }
+}
+
+private enum class Mode(val label: String) {
+    FIREBASE_AI_LOGIC("Escolher foto"),
+    BACKEND("Backend S12"),
+    BACKEND_NO_TOKEN("Backend sem token"),
 }
 
 private fun loadBitmap(resolver: android.content.ContentResolver, uri: Uri): Bitmap =
