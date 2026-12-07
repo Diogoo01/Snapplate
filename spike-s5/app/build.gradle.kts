@@ -18,6 +18,10 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Spike S12 (#22): backend URL; override with -PbackendUrl=https://... (default: local wrangler dev).
+        val backendUrl = (project.findProperty("backendUrl") as String?) ?: "http://10.0.2.2:8787"
+        buildConfigField("String", "BACKEND_URL", "\"$backendUrl\"")
     }
 
     buildTypes {
@@ -34,6 +38,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

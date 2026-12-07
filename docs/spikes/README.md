@@ -16,7 +16,7 @@ do [template](_template.md).
 | S9 | [#11](https://github.com/Diogoo01/Snapplate/issues/11) | Que skills/subagentes do Claude Code são úteis neste projeto? | 2 h | Por iniciar |
 | S10 | [#1](https://github.com/Diogoo01/Snapplate/issues/1) | O fluxo GitHub Issues + Projects funciona para nós? | 1 h | [Concluído](010-github-issues.md) |
 | S11 | [#19](https://github.com/Diogoo01/Snapplate/issues/19) | O Maestro permite testes E2E simples da app, localmente e no CI, sem custos? | 2 h | Por iniciar (Fase 2) |
-| S12 | [#22](https://github.com/Diogoo01/Snapplate/issues/22) | Que backend próprio, gratuito, guarda a chave do Gemini e só aceita pedidos da app? | 4 h | Por iniciar |
+| S12 | [#22](https://github.com/Diogoo01/Snapplate/issues/22) | Que backend próprio, gratuito, guarda a chave do Gemini e só aceita pedidos da app? | 4 h | [Concluído](012-backend.md) |
 
 Os critérios de sucesso detalhados estão em cada issue. Ordem sugerida:
 S10 → S7 → S1 → S3 → S5 → S12 → S4 → S2 → S6 → S8 (S9 em paralelo).

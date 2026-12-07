@@ -1,0 +1,15 @@
+// Spike S12 (#22). Secrets (GEMINI_API_KEY) live in Cloudflare, never here.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "snapplate-spike-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "rules": [{ "type": "Text", "globs": ["**/*.txt"], "fallthrough": true }],
+  "vars": {
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
+    // Firebase project "snapplate" (S5) and the spike app; not secrets.
+    "FIREBASE_PROJECT_NUMBER": "532801636887",
+    "FIREBASE_APP_IDS": "1:532801636887:android:664d1bf7e2d9c292f2aa52"
+  }
+}
