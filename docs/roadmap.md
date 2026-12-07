@@ -13,7 +13,7 @@ Sem prazo fixo. As fases avançam quando os critérios de saída são cumpridos.
 **Saída:** repositório no GitHub com as primeiras issues criadas.
 
 ## Fase 1 — Spikes e decisões *(atual)*
-Ordem sugerida: S7 → S1 → S3 → S5 → S4 → S2 → S6 → S8 (S9 em paralelo).
+Ordem sugerida: S7 → S1 → S3 → S5 → S12 → S4 → S2 → S6 → S8 (S9 em paralelo).
 Fechar as decisões D4–D21 à medida que os spikes concluem.
 
 **Saída:** todas as decisões necessárias ao MVP aceites; `architecture.md` e

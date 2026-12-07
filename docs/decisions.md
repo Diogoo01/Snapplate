@@ -20,6 +20,7 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | [009](#adr-009--modelo-de-visão-gemini-35-flash-lite-via-gemini-api) | Modelo de visão: Gemini 3.5 Flash-Lite via Gemini API | Aceite | 2026-11-25 |
 | [010](#adr-010--formato-da-resposta-json-schema-na-api--validação-na-app) | Formato da resposta: JSON Schema na API + validação na app | Aceite | 2026-11-27 |
 | [011](#adr-011--avaliação-da-llm-script-próprio-em-evals) | Avaliação da LLM: script próprio em `evals/` | Aceite | 2026-12-05 |
+| [012](#adr-012--proteção-da-chave-backend-próprio) | Proteção da chave: backend próprio | Aceite | 2026-12-07 |
 
 ## Decisões por tomar
 | ID | Decisão | Depende de |
@@ -31,7 +32,6 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | D8 | Rede e serialização | D11 |
 | D9 | Captura de imagem | S6 |
 | D10 | Persistência | — |
-| D12 | Backend / proteção da chave | S5 |
 | D13 | Origem das receitas | S4 |
 | D14 | Cálculo de calorias | S4 |
 | D16 | Testes unitários | — |
@@ -407,3 +407,56 @@ tarde (nova ADR) se o script ficar difícil de manter.
   relevantes ficam no histórico de `docs/ai/evals.md`.
 - Os scripts dos spikes (`spike-s1/`, `spike-s3/`) ficam como registo e não
   são mantidos.
+
+## ADR-012 — Proteção da chave: backend próprio
+- **Estado:** Aceite
+- **Data:** 2026-12-07
+- **Issue:** #6
+- **Spikes relacionados:** [005](spikes/005-firebase-ai-logic.md)
+
+### Contexto
+A app chama o Gemini ([ADR-009](#adr-009--modelo-de-visão-gemini-35-flash-lite-via-gemini-api)),
+e a chave da API não pode estar no APK: qualquer pessoa a extrai e gasta a
+quota do projeto. O repositório é público ([ADR-003](#adr-003--repositório-público)).
+O spike S5 mostrou que o Firebase AI Logic com App Check resolve isto sem
+servidor e no plano gratuito. O utilizador preferiu, mesmo assim, um backend
+próprio.
+
+### Opções consideradas
+1. **Firebase AI Logic + App Check** (testado no S5): sem servidor, custo
+   zero, a chave nunca está na app. Contra: dependência do Firebase; o Play
+   Integrity de produção precisa da Play Console.
+2. **Backend próprio** (proxy entre a app e o modelo): a chave fica no
+   servidor. Prós: independência do fornecedor de IA (dá para trocar de
+   modelo ou de serviço sem atualizar a app); limites, validação e registos
+   do lado do servidor; mais aprendizagem (prioridade do projeto). Contra:
+   mais trabalho e mais um serviço para manter; o servidor também tem de
+   verificar que o pedido vem da app.
+3. **Chave na app** (`BuildConfig`): a mais simples, mas a chave fica
+   exposta. Rejeitada.
+
+Sobre o `google-services.json` (critério do S5):
+1. **Fora do repositório; no CI vem de um GitHub Secret**.
+2. Commitar (a documentação do Firebase diz que não é secreto).
+3. Commitar um ficheiro falso só para o CI compilar.
+
+### Decisão
+- **Backend próprio** (opção 2). A plataforma de alojamento, a linguagem, o
+  empacotamento (Docker) e a forma de o servidor verificar que o pedido vem
+  da app ficam para um spike novo. Só serviços com plano gratuito.
+- **`google-services.json` fora do repositório** (opção 1), caso a app use
+  Firebase (ex.: App Check para proteger o backend).
+
+### Consequências
+- A app não fala diretamente com o Gemini: chama o nosso backend, que guarda
+  a chave (em segredos do alojamento, nunca no repositório).
+- Novo spike para o backend; ver a issue criada a partir do S5.
+- O backend precisa de proteção contra abuso. Uma hipótese a avaliar no
+  spike: a app envia um token do Firebase App Check e o servidor verifica-o
+  com o Firebase Admin SDK, juntando o que o S5 provou a um backend nosso.
+- O backend acrescenta latência e um ponto de falha; os erros 503 e de quota
+  do Gemini continuam a ter de ser tratados (S5).
+- O resultado do S5 fica como alternativa documentada: se o backend se
+  revelar caro de manter, o AI Logic é o plano B (nova ADR).
+- `.gitignore` mantém `google-services.json`; se o CI precisar dele, vem de
+  um GitHub Secret em base64.

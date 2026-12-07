@@ -17,7 +17,7 @@ Foto ──► Identificação de ingredientes (LLM) ──► Revisão pelo uti
 |---|---|---|
 | App Android | UI, captura de foto, revisão, apresentação de receitas | Stack por decidir (D4–D10) |
 | Integração LLM | Identificar ingredientes e gerar receitas | Identificação: Gemini 3.5 Flash-Lite ([ADR-009](decisions.md#adr-009--modelo-de-visão-gemini-35-flash-lite-via-gemini-api)); resposta com JSON Schema ([ADR-010](decisions.md#adr-010--formato-da-resposta-json-schema-na-api--validação-na-app)); receitas por decidir (D13) |
-| Backend / proteção da chave | Evitar chave da API exposta na app | Por decidir (D12) — spike S5 |
+| Backend / proteção da chave | Evitar chave da API exposta na app | Backend próprio que guarda a chave ([ADR-012](decisions.md#adr-012--proteção-da-chave-backend-próprio)); plataforma e verificação da app por decidir (spike) |
 | Dados nutricionais | Calcular calorias por dose | Por decidir (D14) — spike S4 |
 
 ## Diagramas
