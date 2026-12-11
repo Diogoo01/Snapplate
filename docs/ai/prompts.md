@@ -3,8 +3,26 @@
 Prompts versionados usados pela app. Cada alteração relevante a um prompt
 deve ser acompanhada de uma nova execução das avaliações ([evals.md](evals.md)).
 
-> O prompt das receitas depende ainda de D13 (spike S4). Abaixo, as versões do
-> prompt de identificação, da mais recente para a mais antiga.
+Versões de cada prompt, da mais recente para a mais antiga.
+
+### generate-recipe — v1 (spike S4)
+- **Objetivo:** uma receita com os ingredientes confirmados (mais sal,
+  pimenta e água), com gramas em cru para o cálculo de calorias.
+- **Modelo:** `gemini-3.5-flash-lite` ([ADR-014](../decisions.md#adr-014--receitas-geradas-pelo-gemini-35-flash-lite)), temperatura 0,7.
+- **Entrada:** lista de ingredientes (texto).
+- **Formato de saída (schema):** [`spike-s4/recipe.schema.json`](../../spike-s4/recipe.schema.json).
+- **Texto do prompt:** `PROMPT` em [`spike-s4/generate.py`](../../spike-s4/generate.py).
+- **Resultado:** 0 ingredientes inventados em 5 receitas; estimativa de kcal
+  com erro até 26 %, por isso as calorias vêm do INSA ([ADR-015](../decisions.md#adr-015--calorias-tabela-do-insa--estimativa-do-gemini-como-recurso)).
+  Ainda não está nas avaliações de `evals/`.
+
+### match-insa-foods — v1 (spike S4)
+- **Objetivo:** escolher, para cada ingrediente, o alimento do INSA entre
+  candidatos (por palavras em comum).
+- **Modelo:** `gemini-3.5-flash-lite`, temperatura 0.
+- **Texto do prompt:** `MATCH_PROMPT` em [`spike-s4/calories.py`](../../spike-s4/calories.py).
+- **Resultado:** ±6 % da referência quando encontra todos os alimentos;
+  falha nas lacunas da tabela (carne picada, cuscuz).
 
 ### identify-ingredients — v3 (spike S3)
 - **Objetivo:** como a v2, mais quantidade estimada e qualidade da foto.
