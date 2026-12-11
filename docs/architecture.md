@@ -16,9 +16,9 @@ Foto ──► Identificação de ingredientes (LLM) ──► Revisão pelo uti
 | Componente | Responsabilidade | Estado |
 |---|---|---|
 | App Android | UI, captura de foto, revisão, apresentação de receitas | Stack por decidir (D4–D10) |
-| Integração LLM | Identificar ingredientes e gerar receitas | Identificação: Gemini 3.5 Flash-Lite ([ADR-009](decisions.md#adr-009--modelo-de-visão-gemini-35-flash-lite-via-gemini-api)); resposta com JSON Schema ([ADR-010](decisions.md#adr-010--formato-da-resposta-json-schema-na-api--validação-na-app)); receitas por decidir (D13) |
+| Integração LLM | Identificar ingredientes e gerar receitas | Identificação: Gemini 3.5 Flash-Lite ([ADR-009](decisions.md#adr-009--modelo-de-visão-gemini-35-flash-lite-via-gemini-api)); resposta com JSON Schema ([ADR-010](decisions.md#adr-010--formato-da-resposta-json-schema-na-api--validação-na-app)); receitas: Gemini 3.5 Flash-Lite ([ADR-014](decisions.md#adr-014--receitas-geradas-pelo-gemini-35-flash-lite)) |
 | Backend / proteção da chave | Evitar chave da API exposta na app | Backend próprio que guarda a chave ([ADR-012](decisions.md#adr-012--proteção-da-chave-backend-próprio)): Cloudflare Worker em TypeScript que verifica o App Check ([ADR-013](decisions.md#adr-013--backend-cloudflare-workers--typescript)) |
-| Dados nutricionais | Calcular calorias por dose | Por decidir (D14) — spike S4 |
+| Dados nutricionais | Calcular calorias por dose | Tabela do INSA, com a estimativa do Gemini como recurso ([ADR-015](decisions.md#adr-015--calorias-tabela-do-insa--estimativa-do-gemini-como-recurso)) |
 
 ## Diagramas
 A criar em [diagrams/](diagrams/) depois dos spikes S1 e S5.

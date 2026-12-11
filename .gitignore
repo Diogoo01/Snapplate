@@ -50,3 +50,6 @@ spike-s3/results/
 # --- Avaliações da LLM: ambiente e resultados locais ---
 evals/.venv/
 evals/results/
+spike-s4/data/
+spike-s4/.venv/
+spike-s4/results/

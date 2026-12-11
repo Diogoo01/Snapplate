@@ -22,6 +22,8 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | [011](#adr-011--avaliação-da-llm-script-próprio-em-evals) | Avaliação da LLM: script próprio em `evals/` | Aceite | 2026-12-05 |
 | [012](#adr-012--proteção-da-chave-backend-próprio) | Proteção da chave: backend próprio | Aceite | 2026-12-07 |
 | [013](#adr-013--backend-cloudflare-workers--typescript) | Backend: Cloudflare Workers + TypeScript | Aceite | 2026-12-07 |
+| [014](#adr-014--receitas-geradas-pelo-gemini-35-flash-lite) | Receitas geradas pelo Gemini 3.5 Flash-Lite | Aceite | 2026-12-11 |
+| [015](#adr-015--calorias-tabela-do-insa--estimativa-do-gemini-como-recurso) | Calorias: tabela do INSA + estimativa do Gemini como recurso | Aceite | 2026-12-11 |
 
 ## Decisões por tomar
 | ID | Decisão | Depende de |
@@ -33,8 +35,6 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | D8 | Rede e serialização | D11 |
 | D9 | Captura de imagem | S6 |
 | D10 | Persistência | — |
-| D13 | Origem das receitas | S4 |
-| D14 | Cálculo de calorias | S4 |
 | D16 | Testes unitários | — |
 | D17 | Testes de UI | S8 |
 | D18 | Lint e formatação | — |
@@ -506,3 +506,76 @@ de CPU. **Sem Docker.**
   `google-services.json` fora do git (ADR-012).
 - Aprende-se TypeScript e o modelo serverless; o Docker fica fora do
   projeto por agora.
+
+## ADR-014 — Receitas geradas pelo Gemini 3.5 Flash-Lite
+- **Estado:** Aceite
+- **Data:** 2026-12-11
+- **Issue:** #7
+- **Spikes relacionados:** [004](spikes/004-recipes-and-calories.md)
+
+### Contexto
+Depois de o utilizador confirmar os ingredientes, a app sugere receitas
+(decisão D13). As receitas têm de usar o que existe em casa (princípio "sem
+desperdício"), estar em português e ter gramas por ingrediente para o
+cálculo de calorias.
+
+### Opções consideradas
+1. **`gemini-3.5-flash-lite`** (o modelo da identificação, ADR-009):
+   1,4–5,7 s, 500 pedidos/dia, 0 ingredientes inventados em 5 receitas.
+   Contra: a sua estimativa de calorias falhou os ±20 % em 2 de 5.
+2. **`gemini-3.8-flash`**: receitas um pouco mais cuidadas e calorias a ±7 %.
+   Contra: 92–206 s por receita e 20 pedidos/dia no plano gratuito.
+3. **TheMealDB** (API de receitas): receitas reais. Contra: cobriu só 22–67 %
+   dos ingredientes das listas; inglês e medidas imperiais; publicar exige
+   chave paga.
+
+### Decisão
+**Receitas geradas pelo `gemini-3.5-flash-lite`** (opção 1), em JSON com
+schema (ingredientes com gramas em cru, doses, tempo, passos), só com os
+ingredientes confirmados mais sal, pimenta e água.
+
+### Consequências
+- As calorias não vêm da estimativa do modelo, mas do cálculo da ADR-015.
+- A app valida a receita: só ingredientes da lista (ou sal, pimenta, água) e
+  os passos não podem referir ingredientes fora da lista de ingredientes.
+- Cada receita é 1 pedido ao Gemini (mais 1 para escolher os alimentos do
+  INSA), dentro da mesma quota diária da identificação.
+- O prompt das receitas passa a ser versionado em `docs/ai/prompts.md` e
+  avaliado em `evals/` (ADR-011).
+- O `gemini-3.8-flash` pode ser revisto se ficar mais rápido ou com mais
+  quota (nova ADR).
+
+## ADR-015 — Calorias: tabela do INSA + estimativa do Gemini como recurso
+- **Estado:** Aceite
+- **Data:** 2026-12-11
+- **Issue:** #7
+- **Spikes relacionados:** [004](spikes/004-recipes-and-calories.md)
+
+### Contexto
+A app mostra calorias por dose (decisão D14). No S4, a estimativa direta do
+`flash-lite` falhou os ±20 % em 2 de 5 receitas, enquanto o cálculo com a
+Tabela da Composição de Alimentos do INSA ficou a ±6 % quando encontrou
+todos os alimentos.
+
+### Opções consideradas
+1. **INSA + estimativa como recurso:** calcular com o INSA (o Gemini escolhe
+   o alimento entre candidatos); se faltar algum alimento, mostrar a
+   estimativa do Gemini marcada como aproximada.
+2. **Só INSA:** valores sempre com fonte oficial. Contra: 4 de 10 receitas
+   ficaram sem valor por lacunas da tabela.
+3. **Só estimativa do Gemini:** a mais simples. Contra: imprecisa e sem
+   fonte verificável.
+
+### Decisão
+**Tabela do INSA, com a estimativa do Gemini como recurso** (opção 1).
+
+### Consequências
+- kcal por dose = Σ (gramas × kcal/100 g do alimento do INSA) ÷ doses.
+- É preciso uma **tabela de sinónimos** para as lacunas do INSA (ex.: carne
+  picada, cuscuz) e saber o **estado** do ingrediente (seco, cozido, de
+  conserva), que muda muito as calorias.
+- Valores calculados e aproximados aparecem de forma diferente na app.
+- A app mostra de forma visível a fonte exigida pelo INSA. Antes de
+  publicar, pede-se confirmação ao INSA (tabela.alimentos@insa.min-saude.pt);
+  o ficheiro Excel não vai para o repositório público.
+- Onde fica a tabela (app ou backend) decide-se na arquitetura da app.
