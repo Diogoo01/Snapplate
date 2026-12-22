@@ -10,7 +10,7 @@ do [template](_template.md).
 | S3 | [#5](https://github.com/Diogoo01/Snapplate/issues/5) | O structured output devolve JSON válido de forma consistente? | 2 h | [Concluído](003-structured-output.md) |
 | S4 | [#7](https://github.com/Diogoo01/Snapplate/issues/7) | As receitas geradas são coerentes e as calorias calculadas são plausíveis? | 4 h | [Concluído](004-recipes-and-calories.md) |
 | S5 | [#6](https://github.com/Diogoo01/Snapplate/issues/6) | O Firebase AI Logic com App Check protege a chave sem backend? | 3 h | [Concluído](005-firebase-ai-logic.md) |
-| S6 | [#9](https://github.com/Diogoo01/Snapplate/issues/9) | Que forma de captura (plugins de Flutter) e que tamanho/compressão de imagem? | 2 h | Em curso |
+| S6 | [#9](https://github.com/Diogoo01/Snapplate/issues/9) | Que forma de captura (plugins de Flutter) e que tamanho/compressão de imagem? | 2 h | [Concluído](006-image-capture.md) |
 | S7 | [#3](https://github.com/Diogoo01/Snapplate/issues/3) | Quanto custa (tempo) um CI Android no GitHub Actions? | 2 h | [Concluído](007-github-actions-ci.md) |
 | S8 | [#10](https://github.com/Diogoo01/Snapplate/issues/10) | Screenshot tests (golden tests do Flutter) correm bem no CI? | 2 h | Por iniciar |
 | S9 | [#11](https://github.com/Diogoo01/Snapplate/issues/11) | Que skills/subagentes do Claude Code são úteis neste projeto? | 2 h | Por iniciar |
