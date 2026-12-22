@@ -24,11 +24,11 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | [013](#adr-013--backend-cloudflare-workers--typescript) | Backend: Cloudflare Workers + TypeScript | Aceite | 2026-12-07 |
 | [014](#adr-014--receitas-geradas-pelo-gemini-35-flash-lite) | Receitas geradas pelo Gemini 3.5 Flash-Lite | Aceite | 2026-12-11 |
 | [015](#adr-015--calorias-tabela-do-insa--estimativa-do-gemini-como-recurso) | Calorias: tabela do INSA + estimativa do Gemini como recurso | Aceite | 2026-12-11 |
+| [016](#adr-016--app-em-flutter-em-vez-de-kotlin-nativo) | App em Flutter, em vez de Kotlin nativo | Aceite | 2026-12-22 |
 
 ## Decisões por tomar
 | ID | Decisão | Depende de |
 |---|---|---|
-| D4 | UI (Compose vs Views) | — |
 | D5 | Arquitetura da app | — |
 | D6 | Modularização | — |
 | D7 | Injeção de dependências | — |
@@ -225,6 +225,8 @@ IA se usam, sem custos e sem duplicar ferramentas.
 - O Android Studio é o IDE para correr, depurar e ver previews.
 - O Claude Code é o único agente de IA que altera código no projeto.
 - Revisitável se surgir interesse em comparar outras ferramentas (via spike).
+- **Nota (2026-12-22):** com o Flutter ([ADR-016](#adr-016--app-em-flutter-em-vez-de-kotlin-nativo)),
+  usa-se o plugin de Flutter no Android Studio; a UI também se vê no browser.
 
 ---
 
@@ -290,6 +292,8 @@ forma do workflow definitivo (decisão D19).
 - A proteção da `main` passa a exigir este check verde.
 - O workflow é criado na Fase 2, com o projeto Android definitivo; nessa altura
   revê-se a ADR-007 (auto-merge).
+- **Nota (2026-12-22):** com o Flutter ([ADR-016](#adr-016--app-em-flutter-em-vez-de-kotlin-nativo)),
+  mantém-se o job único, mas os comandos e os tempos são a rever na Fase 2.
 
 ---
 
@@ -579,3 +583,43 @@ todos os alimentos.
   publicar, pede-se confirmação ao INSA (tabela.alimentos@insa.min-saude.pt);
   o ficheiro Excel não vai para o repositório público.
 - Onde fica a tabela (app ou backend) decide-se na arquitetura da app.
+
+## ADR-016 — App em Flutter, em vez de Kotlin nativo
+- **Estado:** Aceite
+- **Data:** 2026-12-22
+- **Issue:** #26
+- **Spikes relacionados:** [013](spikes/013-flutter-app-check.md)
+
+### Contexto
+O projeto nasceu em Kotlin, sem ADR que o registasse. O utilizador aprendeu
+entretanto Flutter e acha-o mais fácil, sobretudo por ver as alterações
+aparecerem logo no ecrã e também no browser. Ainda não há código da app, só
+apps de teste, por isso mudar agora é barato.
+
+### Opções consideradas
+1. **Kotlin nativo + Compose:** via oficial do Android, acesso direto à câmara
+   e ao App Check; já usado no spike S5. Contra: maior curva de aprendizagem;
+   só Android.
+2. **Flutter (Dart):** o utilizador já o começou a aprender; hot reload; a UI
+   também corre no browser; possibilidade de iPhone mais tarde. Contra: a
+   câmara e o App Check dependem de plugins.
+
+### Decisão
+**Flutter** (opção 2). O alvo do produto continua a ser o **Android**; o
+browser serve para ver e desenvolver a UI, não é uma plataforma a publicar.
+
+### Consequências
+- Não muda nada nas ADR-009 a 015: modelo, prompts, schema, avaliações,
+  backend, receitas e calorias não dependem da linguagem da app.
+- A D4 (Compose vs Views) deixa de se aplicar.
+- **App Check:** o spike S13 confirmou que o plugin para Flutter funciona com
+  o Worker (ADR-013), com o debug provider. Falta testar o Play Integrity.
+- **Browser:** o Worker só aceita a app Android. No browser, a UI usa dados de
+  exemplo, a não ser que se decida o contrário (App Check para web e CORS).
+- **CI (ADR-008):** mantém-se um único job, mas os comandos passam a ser do
+  Flutter; tempos por medir e nova ADR quando se decidir.
+- **Ambiente (ADR-006):** mantém-se o Android Studio, com o plugin de Flutter.
+- **S6:** as medições de resolução continuam válidas; a captura compara
+  plugins de Flutter. **S8:** o Roborazzi não se aplica; a pergunta passa a
+  ser sobre golden tests.
+- `spike-s5/` e `spike-ci/` ficam como registo; não são a base da app.

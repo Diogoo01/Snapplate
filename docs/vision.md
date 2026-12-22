@@ -39,3 +39,4 @@ utilizador, com as calorias por dose.
 - Explorar e testar ferramentas atuais da indústria.
 - Aprender a criar agentes e skills e aplicá-los neste projeto.
 - Evoluir na área de IA.
+- Aprender Flutter ([ADR-016](decisions.md#adr-016--app-em-flutter-em-vez-de-kotlin-nativo)).

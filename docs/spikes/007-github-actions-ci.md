@@ -5,6 +5,9 @@
 - **Data de início / fim:** 2026-11-24 / 2026-11-24
 - **Limite de tempo:** 2 h (dentro do limite)
 
+> **Nota (2026-12-22):** feito em Kotlin, antes da mudança para Flutter
+> ([ADR-016](../decisions.md#adr-016--app-em-flutter-em-vez-de-kotlin-nativo)). Fica como registo.
+
 ## Pergunta
 Quanto tempo demora (e quanto custa) um CI Android no GitHub Actions?
 

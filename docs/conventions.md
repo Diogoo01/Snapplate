@@ -17,7 +17,7 @@ Formato: `tipo(âmbito opcional): descrição no imperativo`
 | `docs` | Só documentação |
 | `test` | Testes |
 | `refactor` | Alteração sem mudar comportamento |
-| `build` | Gradle, dependências |
+| `build` | Flutter, Gradle, dependências |
 | `ci` | GitHub Actions |
 | `chore` | Manutenção geral |
 | `spike` | Código exploratório de um spike |
@@ -29,6 +29,6 @@ Referenciar a issue no corpo ou no PR (`Refs #12`, `Closes #12`).
 `tipo/NN-descricao-curta`, onde `NN` é o número da issue.
 Exemplos: `docs/3-project-structure`, `spike/5-gemini-vision`, `feat/12-photo-picker`.
 
-## Código Kotlin
-A definir com as decisões D4–D7 e D18 (ex.: ktlint/detekt). Até lá, seguir as
-[convenções oficiais do Kotlin](https://kotlinlang.org/docs/coding-conventions.html).
+## Código Dart
+A definir com as decisões D5–D7 e D18. Até lá, seguir o
+[Effective Dart](https://dart.dev/effective-dart) e formatar com `dart format`.

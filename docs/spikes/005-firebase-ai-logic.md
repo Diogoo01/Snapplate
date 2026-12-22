@@ -6,6 +6,9 @@
 - **Limite de tempo:** 3 h (ligeiramente excedido: a configuração na consola
   e uma sobrecarga do Gemini custaram mais do que o previsto)
 
+> **Nota (2026-12-22):** feito em Kotlin, antes da mudança para Flutter
+> ([ADR-016](../decisions.md#adr-016--app-em-flutter-em-vez-de-kotlin-nativo)). Fica como registo.
+
 ## Pergunta
 O Firebase AI Logic com App Check protege a chave da API sem backend próprio,
 no plano gratuito?
