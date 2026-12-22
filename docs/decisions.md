@@ -25,6 +25,7 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | [014](#adr-014--receitas-geradas-pelo-gemini-35-flash-lite) | Receitas geradas pelo Gemini 3.5 Flash-Lite | Aceite | 2026-12-11 |
 | [015](#adr-015--calorias-tabela-do-insa--estimativa-do-gemini-como-recurso) | Calorias: tabela do INSA + estimativa do Gemini como recurso | Aceite | 2026-12-11 |
 | [016](#adr-016--app-em-flutter-em-vez-de-kotlin-nativo) | App em Flutter, em vez de Kotlin nativo | Aceite | 2026-12-22 |
+| [017](#adr-017--captura-com-image_picker-foto-a-1024-px-q85) | Captura com `image_picker`, foto a 1024 px (q85) | Aceite | 2026-12-22 |
 
 ## Decisões por tomar
 | ID | Decisão | Depende de |
@@ -33,7 +34,6 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | D6 | Modularização | — |
 | D7 | Injeção de dependências | — |
 | D8 | Rede e serialização | D11 |
-| D9 | Captura de imagem | S6 |
 | D10 | Persistência | — |
 | D16 | Testes unitários | — |
 | D17 | Testes de UI | S8 |
@@ -623,3 +623,37 @@ browser serve para ver e desenvolver a UI, não é uma plataforma a publicar.
   plugins de Flutter. **S8:** o Roborazzi não se aplica; a pergunta passa a
   ser sobre golden tests.
 - `spike-s5/` e `spike-ci/` ficam como registo; não são a base da app.
+
+## ADR-017 — Captura com `image_picker`, foto a 1024 px (q85)
+- **Estado:** Aceite
+- **Data:** 2026-12-22
+- **Issue:** #9
+- **Spikes relacionados:** [006](spikes/006-image-capture.md)
+
+### Contexto
+A app precisa de uma foto da galeria ou da câmara e de a enviar ao backend com
+um tamanho razoável (decisão D9).
+
+### Opções consideradas
+**Captura**
+1. **`image_picker`:** galeria e câmara do sistema, sem permissões, reduz a
+   foto. Contra: não permite dicas por cima da imagem da câmara.
+2. **`camera` + `image_picker`:** câmara dentro da app, com dicas durante a
+   captura. Contra: pede permissão, ~120 linhas nossas, não reduz a foto.
+
+**Tamanho** (acerto nas 12 fotos de avaliação; original: 80,5 %, 412 KB)
+1. **1024 px, q85:** 81,0 %, 128 KB.
+2. **1536 px, q85:** 81,1 %, 264 KB.
+3. **512 px, q85:** 78,4 %, 39 KB.
+
+### Decisão
+**`image_picker`**, com a foto reduzida a **1024 px no lado maior, JPEG q85**.
+
+### Consequências
+- A app não pede a permissão da câmara. Se um dia se juntar o plugin `camera`,
+  passa a pedi-la, mesmo para a câmara do sistema.
+- O aviso sobre como tirar uma boa foto aparece antes de abrir a câmara.
+- A app chama `retrieveLostData()` ao arrancar, para recuperar a foto se o
+  Android a fechar durante a captura.
+- Reduzir a foto poupa dados, não quota: são 1430 tokens em qualquer tamanho.
+- Se o modelo mudar (ADR-009), repetir a medição com `evals/run.py --photos-dir`.

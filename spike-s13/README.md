@@ -2,7 +2,9 @@
 
 App descartável do spike S13 ([#26](https://github.com/Diogoo01/Snapplate/issues/26)).
 Conclusões em [docs/spikes/013-flutter-app-check.md](../docs/spikes/013-flutter-app-check.md).
-Não é mantida.
+Não é mantida. O botão "Câmara na app" é do spike S6
+([#9](https://github.com/Diogoo01/Snapplate/issues/9)), para comparar os plugins
+`camera` e `image_picker`.
 
 No browser (dados de exemplo, sem Firebase):
 ```powershell

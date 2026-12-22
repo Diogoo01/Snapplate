@@ -81,7 +81,7 @@ def post_json(url: str, headers: dict, body: dict, timeout: int = 120) -> dict:
     raise AssertionError("unreachable")
 
 
-def call_gemini(model: str, key: str, prompt: str, schema: dict | None, image_b64: str, mime: str) -> str:
+def call_gemini(model: str, key: str, prompt: str, schema: dict | None, image_b64: str, mime: str) -> tuple[str, dict]:
     config = {"responseMimeType": "application/json", "temperature": 0}
     if schema is not None:
         config["responseJsonSchema"] = schema
@@ -90,7 +90,7 @@ def call_gemini(model: str, key: str, prompt: str, schema: dict | None, image_b6
         "generationConfig": config,
     }
     result = post_json(f"{GEMINI_BASE}/models/{model}:generateContent", {"x-goog-api-key": key}, body)
-    return result["candidates"][0]["content"]["parts"][0]["text"]
+    return result["candidates"][0]["content"]["parts"][0]["text"], result.get("usageMetadata", {})
 
 
 def normalize(name: str) -> str:
@@ -207,6 +207,8 @@ def main() -> int:
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--prompt", type=Path, default=DEFAULT_PROMPT, help="ficheiro do prompt")
     parser.add_argument("--photos", nargs="*", help="só estas fotos (nomes de ficheiro)")
+    parser.add_argument("--photos-dir", type=Path, default=PHOTOS_DIR,
+                        help="pasta das fotos (por omissão evals/photos; ex.: variantes redimensionadas)")
     parser.add_argument("--rescore", type=Path,
                         help="recalcular um resultado .json com as anotações atuais, sem chamar a API")
     args = parser.parse_args()
@@ -236,10 +238,11 @@ def main() -> int:
         return 1
     prompt = args.prompt.read_text(encoding="utf-8").strip()
 
-    photos = sorted(p for p in PHOTOS_DIR.glob("*") if p.name in expected_all)
+    photos_dir = args.photos_dir
+    photos = sorted(p for p in photos_dir.glob("*") if p.name in expected_all)
     if args.photos:
         photos = [p for p in photos if p.name in set(args.photos)]
-    missing = sorted(set(expected_all) - {p.name for p in PHOTOS_DIR.glob("*")})
+    missing = sorted(set(expected_all) - {p.name for p in photos_dir.glob("*")})
     if missing:
         print(f"[aviso] anotadas mas sem foto em evals/photos/: {', '.join(missing)}")
     if not photos:
@@ -260,9 +263,11 @@ def main() -> int:
             row = {"run": run, "photo": photo.name}
             started = time.perf_counter()
             try:
-                text = call_gemini(args.model, key, prompt, schema if args.mode == "schema" else None,
+                text, usage = call_gemini(args.model, key, prompt, schema if args.mode == "schema" else None,
                                    images[photo.name], mimetypes.guess_type(photo.name)[0] or "image/jpeg")
                 row["latency_s"] = round(time.perf_counter() - started, 2)
+                row["bytes"] = photo.stat().st_size
+                row["prompt_tokens"] = usage.get("promptTokenCount")
                 row["raw"] = text
                 row.update(evaluate(text, validator, expected_all[photo.name]))
             except UnavailableError as error:

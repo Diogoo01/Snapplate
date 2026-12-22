@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'camera_screen.dart';
 import 'ingredients.dart';
 
 /// Spike S13 (#26): photo -> App Check -> Worker -> ingredients, in Flutter.
@@ -69,7 +70,25 @@ class _SpikeScreenState extends State<SpikeScreen> {
       return;
     }
     if (file == null) return;
+    await _send(file, withAppCheck: withAppCheck);
+  }
+
+  /// Spike S6: same flow with the in-app camera, which does not shrink the photo.
+  Future<void> _runInAppCamera() async {
+    final file = await Navigator.push<XFile>(
+      context,
+      MaterialPageRoute(builder: (_) => const CameraScreen()),
+    );
+    if (file != null) await _send(file);
+  }
+
+  Future<void> _send(XFile file, {bool withAppCheck = true}) async {
     final photo = await file.readAsBytes();
+    final image = await decodeImageFromList(photo);
+    debugPrint(
+      'S6 photo ${image.width}x${image.height}, ${photo.length ~/ 1024} KB',
+    );
+    image.dispose();
     if (!mounted) return;
     setState(() {
       _photo = photo;
@@ -121,6 +140,10 @@ class _SpikeScreenState extends State<SpikeScreen> {
             FilledButton(
               onPressed: _busy ? null : () => _run(ImageSource.camera),
               child: const Text('Tirar foto'),
+            ),
+            FilledButton.tonal(
+              onPressed: _busy ? null : _runInAppCamera,
+              child: const Text('Câmara na app'),
             ),
             OutlinedButton(
               onPressed: _busy
