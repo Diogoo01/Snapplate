@@ -1,11 +1,11 @@
 # Snapplate
 
-Aplicação Android que transforma uma foto do frigorífico ou da despensa em
+Aplicação Android, feita em Flutter, que transforma uma foto do frigorífico ou da despensa em
 ideias de refeições. Identifica os ingredientes, sugere receitas adequadas ao
 tempo e aos objetivos do utilizador e mostra as calorias por dose.
 Sem desperdício, sem contas.
 
-> **Estado:** em planeamento (Fase 0). Ainda não há código da aplicação.
+> **Estado:** spikes e decisões (Fase 1). Ainda não há código da aplicação.
 
 ## Documentação
 - [Visão do produto](docs/vision.md)
@@ -16,4 +16,4 @@ Sem desperdício, sem contas.
 - [Spikes](docs/spikes/)
 
 ## Como correr
-A definir quando o projeto Android for criado.
+A definir quando o projeto Flutter for criado (Fase 2).

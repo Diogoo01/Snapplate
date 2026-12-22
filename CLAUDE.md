@@ -58,5 +58,7 @@ Ver [docs/workflow.md](docs/workflow.md). Resumo: issue → branch
 | [docs/diagrams/](docs/diagrams/) | Diagramas |
 
 ## Estado atual
-Fase 0 — Fundação. Ainda **não existe código Android**; a stack técnica está
-por decidir (ver decisões "Propostas" em `docs/decisions.md`).
+Fase 1 — Spikes e decisões. Ainda **não existe código da app**, só apps de
+teste descartáveis (`spike-*/`). A app será em **Flutter** (ADR-016); o resto
+da stack está em "Decisões por tomar" em `docs/decisions.md`. Os spikes S5 e
+S7 foram feitos em Kotlin, antes dessa decisão: não servem de base à app.

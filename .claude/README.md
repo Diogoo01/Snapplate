@@ -2,7 +2,7 @@
 
 Configuração partilhada do Claude Code para este projeto.
 
-- `agents/` — subagentes (ex.: `android-reviewer`, `llm-evaluator`)
+- `agents/` — subagentes (ex.: `flutter-reviewer`, `llm-evaluator`)
 - `skills/` — skills (ex.: `/adr`, `/spike`, `/task`)
 - `settings.json` — permissões e hooks partilhados (a criar)
 

@@ -225,6 +225,8 @@ IA se usam, sem custos e sem duplicar ferramentas.
 - O Android Studio é o IDE para correr, depurar e ver previews.
 - O Claude Code é o único agente de IA que altera código no projeto.
 - Revisitável se surgir interesse em comparar outras ferramentas (via spike).
+- **Nota (2026-12-22):** com o Flutter ([ADR-016](#adr-016--app-em-flutter-em-vez-de-kotlin-nativo)),
+  usa-se o plugin de Flutter no Android Studio; a UI também se vê no browser.
 
 ---
 
@@ -290,6 +292,8 @@ forma do workflow definitivo (decisão D19).
 - A proteção da `main` passa a exigir este check verde.
 - O workflow é criado na Fase 2, com o projeto Android definitivo; nessa altura
   revê-se a ADR-007 (auto-merge).
+- **Nota (2026-12-22):** com o Flutter ([ADR-016](#adr-016--app-em-flutter-em-vez-de-kotlin-nativo)),
+  mantém-se o job único, mas os comandos e os tempos são a rever na Fase 2.
 
 ---
 

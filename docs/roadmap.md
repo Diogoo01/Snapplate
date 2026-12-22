@@ -13,7 +13,7 @@ Sem prazo fixo. As fases avançam quando os critérios de saída são cumpridos.
 **Saída:** repositório no GitHub com as primeiras issues criadas.
 
 ## Fase 1 — Spikes e decisões *(atual)*
-Ordem sugerida: S7 → S1 → S3 → S5 → S12 → S4 → S2 → S6 → S8 (S9 em paralelo).
+Ordem sugerida: S7 → S1 → S3 → S5 → S12 → S4 → S2 → S13 → S6 → S8 (S9 em paralelo).
 Fechar as decisões D5–D21 à medida que os spikes concluem.
 
 **Saída:** todas as decisões necessárias ao MVP aceites; `architecture.md` e
@@ -21,7 +21,7 @@ primeiro diagrama atualizados.
 
 ## Fase 2 — Esqueleto da app
 - Projeto Flutter criado com a stack escolhida
-- CI no GitHub Actions segundo a ADR-008 (um job: build, testes unitários, lint) com proteção da `main`; rever ADR-007 (auto-merge)
+- CI no GitHub Actions segundo a ADR-008 (um job: build, testes unitários, lint), com os comandos do Flutter, com proteção da `main`; rever ADR-007 (auto-merge)
 - Skills e subagentes iniciais do Claude Code
 
 **Saída:** app "vazia" a compilar e CI verde em cada PR.

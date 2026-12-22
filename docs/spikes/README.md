@@ -20,4 +20,4 @@ do [template](_template.md).
 | S13 | [#26](https://github.com/Diogoo01/Snapplate/issues/26) | Uma app Flutter envia fotos ao nosso Worker com App Check? | 3 h | [Concluído](013-flutter-app-check.md) |
 
 Os critérios de sucesso detalhados estão em cada issue. Ordem sugerida:
-S10 → S7 → S1 → S3 → S5 → S12 → S4 → S2 → S6 → S8 (S9 em paralelo).
+S10 → S7 → S1 → S3 → S5 → S12 → S4 → S2 → S13 → S6 → S8 (S9 em paralelo).
