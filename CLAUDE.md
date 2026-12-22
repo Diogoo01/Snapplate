@@ -4,7 +4,7 @@ Instruções para o Claude Code neste repositório. O contexto do produto está 
 [docs/vision.md](docs/vision.md); aqui ficam as regras de trabalho.
 
 ## O projeto em uma linha
-App Android (Kotlin) que transforma uma foto do frigorífico/despensa em ideias
+App Android em Flutter (Dart, ADR-016) que transforma uma foto do frigorífico/despensa em ideias
 de refeições com calorias por dose. Projeto a solo, de aprendizagem
 (prioridade: **aprender > lançar rápido**), com orçamento **zero**.
 
@@ -26,7 +26,7 @@ de refeições com calorias por dose. Projeto a solo, de aprendizagem
    aprovar **esse** PR por escrito. Uma aprovação não vale para outros PRs.
 
 ## Ambiente (ADR-006)
-Android Studio para correr, depurar e ver previews; Claude Code como único
+Android Studio (com o plugin de Flutter) para correr e depurar; Claude Code como único
 agente de IA a alterar código.
 
 ## Idioma
