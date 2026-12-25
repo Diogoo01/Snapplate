@@ -27,16 +27,13 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | [016](#adr-016--app-em-flutter-em-vez-de-kotlin-nativo) | App em Flutter, em vez de Kotlin nativo | Aceite | 2026-12-22 |
 | [017](#adr-017--captura-com-image_picker-foto-a-1024-px-q85) | Captura com `image_picker`, foto a 1024 px (q85) | Aceite | 2026-12-22 |
 | [018](#adr-018--arquitetura-mvvm-com-provider-num-só-projeto) | Arquitetura: MVVM com Provider, num só projeto | Aceite | 2026-12-25 |
+| [019](#adr-019--rede-testes-lint-e-atualizações-da-app) | Rede, testes, lint e atualizações da app | Aceite | 2026-12-25 |
 
 ## Decisões por tomar
 | ID | Decisão | Depende de |
 |---|---|---|
-| D8 | Rede e serialização | — |
 | D10 | Persistência | — |
-| D16 | Testes unitários | — |
 | D17 | Testes de UI | S8 |
-| D18 | Lint e formatação | — |
-| D20 | Atualização de dependências | — |
 | D-DIAG | Ferramenta de diagramas | — |
 
 ---
@@ -693,3 +690,65 @@ pasta por funcionalidade. O `provider` faz também a injeção de dependências.
 - Mudar para Riverpod mais tarde afeta sobretudo os view models e a ligação
   das dependências (nova ADR).
 - Separar em pacotes só se a app crescer muito (nova ADR).
+
+## ADR-019 — Rede, testes, lint e atualizações da app
+- **Estado:** Aceite
+- **Data:** 2026-12-25
+- **Issue:** #31
+
+### Contexto
+Faltavam quatro escolhas pequenas para criar o projeto Flutter: rede e JSON
+(D8), testes unitários (D16), lint (D18) e atualização de dependências (D20).
+
+### Opções consideradas
+- **D8:** `http` + JSON escrito à mão (simples, já usado no S13; a repetição
+  de pedidos é código nosso) · `dio` + `json_serializable` (mais funções, mas
+  mais bibliotecas e geração de código para 2 ou 3 pedidos).
+- **D16:** `flutter_test` + fakes escritos por nós (sem bibliotecas extra) ·
+  `flutter_test` + `mocktail` (cria os objetos falsos, mas prende os testes à
+  implementação).
+- **D18:** `flutter_lints` (regras da equipa do Flutter) ·
+  `very_good_analysis` (muito mais exigente).
+- **D20:** Dependabot mensal (incluído no GitHub) · Renovate (exige instalar
+  uma app externa) · à mão (fácil de esquecer).
+
+### Decisão
+`http` + JSON à mão, `flutter_test` + fakes, `flutter_lints` com `dart format`
+e Dependabot mensal com as atualizações agrupadas.
+
+### Consequências
+- Os serviços com dados de exemplo servem também de fakes nos testes.
+- Os PRs do Dependabot seguem a ADR-007: merge só com aprovação.
+
+## ADR-020 — Estética da app
+- **Estado:** Aceite
+- **Data:** 2026-12-25
+- **Issue:** #31
+
+### Contexto
+A app precisava de um aspeto próprio antes dos primeiros ecrãs. O pedido foi
+uma app atual, simples e com poucas cores, que funcione também em tema escuro
+e com o telemóvel deitado.
+
+### Opções consideradas
+- **Fundo:** branco puro (demasiado claro) · creme forte (demasiado amarelo) ·
+  branco quente `#F5F2EB`.
+- **Cor de destaque:** verde (rejeitado) · laranja `#FC9C65`.
+- **Letra:** Figtree (rejeitada) · IBM Plex Sans (licença OFL).
+- **Navegação:** barra preta a toda a largura (rejeitada) · barra branca
+  flutuante com três botões.
+
+### Decisão
+- Fundo `#F5F2EB`, cartões brancos, texto `#282624` e um único destaque
+  laranja, sempre com texto escuro por cima.
+- Tema escuro com a mesma estrutura, que segue a definição do telemóvel.
+- IBM Plex Sans, incluída na app.
+- Barra flutuante em baixo; com o telemóvel deitado passa para o lado direito
+  e os ecrãs ficam com duas colunas.
+- Receitas sem fotografias: não temos fotos reais dos pratos.
+
+### Consequências
+- As cores estão só em `app/lib/core/app_theme.dart`.
+- Os testes percorrem o fluxo em cinco tamanhos de ecrã, com letra normal e a
+  200 %, e verificam o contraste do texto (WCAG AA) nos dois temas.
+- A letra acrescenta cerca de 0,5 MB à app.

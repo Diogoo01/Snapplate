@@ -31,7 +31,8 @@ Exemplos: `docs/3-project-structure`, `spike/5-gemini-vision`, `feat/12-photo-pi
 
 ## Código Dart
 Seguir o [Effective Dart](https://dart.dev/effective-dart) e formatar com
-`dart format`. Regras de lint a definir com a D18.
+`dart format`. Lint com `flutter_lints`
+([ADR-019](decisions.md#adr-019--rede-testes-lint-e-atualizações-da-app)).
 
 Nomes pelo papel da classe ([ADR-018](decisions.md#adr-018--arquitetura-mvvm-com-provider-num-só-projeto)): `XScreen`, `XViewModel`,
 `XRepository`, `XService`. Uma pasta por funcionalidade em `lib/`.
