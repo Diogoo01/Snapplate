@@ -26,14 +26,12 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | [015](#adr-015--calorias-tabela-do-insa--estimativa-do-gemini-como-recurso) | Calorias: tabela do INSA + estimativa do Gemini como recurso | Aceite | 2026-12-11 |
 | [016](#adr-016--app-em-flutter-em-vez-de-kotlin-nativo) | App em Flutter, em vez de Kotlin nativo | Aceite | 2026-12-22 |
 | [017](#adr-017--captura-com-image_picker-foto-a-1024-px-q85) | Captura com `image_picker`, foto a 1024 px (q85) | Aceite | 2026-12-22 |
+| [018](#adr-018--arquitetura-mvvm-com-provider-num-só-projeto) | Arquitetura: MVVM com Provider, num só projeto | Aceite | 2026-12-25 |
 
 ## Decisões por tomar
 | ID | Decisão | Depende de |
 |---|---|---|
-| D5 | Arquitetura da app | — |
-| D6 | Modularização | — |
-| D7 | Injeção de dependências | — |
-| D8 | Rede e serialização | D11 |
+| D8 | Rede e serialização | — |
 | D10 | Persistência | — |
 | D16 | Testes unitários | — |
 | D17 | Testes de UI | S8 |
@@ -657,3 +655,41 @@ um tamanho razoável (decisão D9).
   Android a fechar durante a captura.
 - Reduzir a foto poupa dados, não quota: são 1430 tokens em qualquer tamanho.
 - Se o modelo mudar (ADR-009), repetir a medição com `evals/run.py --photos-dir`.
+
+## ADR-018 — Arquitetura: MVVM com Provider, num só projeto
+- **Estado:** Aceite
+- **Data:** 2026-12-25
+- **Issue:** #29
+
+### Contexto
+Antes de criar o projeto Flutter é preciso decidir como se organiza o código:
+arquitetura e gestão de estado (D5), modularização (D6) e injeção de
+dependências (D7). Decidem-se juntas porque a biblioteca de estado também
+liga as peças. O MVP tem poucos ecrãs e o utilizador está a começar em Flutter.
+
+### Opções consideradas
+**Base:** a do [guia oficial do Flutter](https://docs.flutter.dev/app-architecture/guide),
+com ecrãs, view models, repositórios e serviços. A camada de casos de uso é
+opcional no guia e fica de fora.
+
+**Gestão de estado**
+1. **Provider + `ChangeNotifier`:** a mais simples; o guia oficial recomenda o
+   `provider` para a injeção de dependências, e o `ChangeNotifier` vem com o
+   Flutter. Contra: os estados de carregamento e erro escrevem-se à mão.
+2. **Riverpod:** trata bem de "a carregar / erro / pronto". Contra: mais
+   conceitos; repete pedidos falhados por omissão, o que gasta quota do Gemini.
+3. **Bloc:** muito estruturado e fácil de testar. Contra: mais código por
+   ação; demasiado para uma app deste tamanho.
+
+### Decisão
+**MVVM com Provider + `ChangeNotifier`** (opção 1), num **só projeto** com uma
+pasta por funcionalidade. O `provider` faz também a injeção de dependências.
+
+### Consequências
+- Os ecrãs não têm lógica; os view models não conhecem widgets nem HTTP.
+- Os repositórios recebem os serviços no construtor: nos testes e no browser
+  usa-se um serviço com dados de exemplo.
+- A repetição em caso de 503 do Gemini fica no repositório.
+- Mudar para Riverpod mais tarde afeta sobretudo os view models e a ligação
+  das dependências (nova ADR).
+- Separar em pacotes só se a app crescer muito (nova ADR).
