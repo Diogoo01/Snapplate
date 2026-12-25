@@ -752,3 +752,33 @@ e com o telemóvel deitado.
 - Os testes percorrem o fluxo em cinco tamanhos de ecrã, com letra normal e a
   200 %, e verificam o contraste do texto (WCAG AA) nos dois temas.
 - A letra acrescenta cerca de 0,5 MB à app.
+
+## ADR-021 — Logo da app
+- **Estado:** Aceite
+- **Data:** 2026-12-25
+- **Issue:** #33
+
+### Contexto
+A app precisava de um logo próprio, que ligasse foto e comida e se lesse em
+tamanho de ícone, com as cores da ADR-020.
+
+### Opções consideradas
+- **Ovo estrelado na mira:** a app Fridge AI, concorrente direta, já usa um ovo
+  em forma de câmara.
+- **Laranja-obturador e variantes com "S":** pareciam uma bola de basquetebol
+  ou não lembravam nem câmara nem comida.
+- **Câmara com talheres:** próxima da FoodShot AI.
+- **Câmara em linha com uma rodela de laranja na lente** e uma folha no lugar
+  do botão de disparo.
+
+### Decisão
+Câmara em linha, na versão reforçada: traço grosso, seis gomos e folha maior.
+Laranja sobre fundo creme, para se distinguir das câmaras brancas sobre laranja
+que já existem.
+
+### Consequências
+- Todos os ficheiros são gerados por `design/logo/generate.py`; não editar os
+  ícones à mão.
+- Não encontrámos nenhuma app com este desenho, mas a ideia de juntar câmara e
+  citrino existe em ilustrações e modelos à venda.
+- Antes de publicar, pesquisar marcas no INPI e no EUIPO.
