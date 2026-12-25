@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same values as AppColors in lib/core/app_theme.dart -->
+<resources>
+    <color name="launcher_background">#F5F2EB</color>
+    <color name="splash_background">#F5F2EB</color>
+    <color name="splash_leaf">#282624</color>
+</resources>
