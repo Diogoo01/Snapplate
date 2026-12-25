@@ -8,6 +8,10 @@ bool isLandscape(BuildContext context) {
   return size.width > size.height && size.width >= 560;
 }
 
+/// True when side by side texts would break in the middle of a word.
+bool isLargeText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(16) > 20;
+
 /// One column in portrait: [lead], [body], then [footer] pinned at the bottom.
 /// Two columns in landscape: [lead] and [footer] on the left, [body] on the right.
 ///
