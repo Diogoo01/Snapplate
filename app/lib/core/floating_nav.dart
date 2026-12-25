@@ -26,7 +26,7 @@ class FloatingNav extends StatelessWidget {
     child: Material(
       color: context.colors.nav,
       elevation: 8,
-      shadowColor: const Color(0x80282624),
+      shadowColor: AppColors.navShadow,
       shape: const StadiumBorder(),
       child: Padding(
         padding: vertical
