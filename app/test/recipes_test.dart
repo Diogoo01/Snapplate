@@ -58,7 +58,7 @@ void main() {
       );
       await openRecipes(tester);
       await tapText(tester, 'Tirar foto');
-      await tapText(tester, 'Confirmar');
+      await tapText(tester, 'Está certo');
       await tapText(tester, 'Ver receitas');
       expect(find.text('Algo correu mal'), findsOneWidget);
       await tester.ensureVisible(find.text('Tentar outra vez'));

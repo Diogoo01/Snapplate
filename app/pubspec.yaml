@@ -1,7 +1,7 @@
 name: snapplate
 description: "Turns a photo of the fridge into meal ideas with calories per serving."
 publish_to: 'none'
-version: 0.2.1+3
+version: 0.2.2+4
 
 environment:
   sdk: ^3.14.2

@@ -7,6 +7,7 @@ import '../core/widgets.dart';
 import 'ingredient.dart';
 import 'ingredient_sheet.dart';
 import 'ingredients_view_model.dart';
+import 'pending_ingredients.dart';
 
 /// Pops with the confirmed ingredients, or null if the user goes back.
 class IngredientsScreen extends StatelessWidget {
@@ -30,6 +31,8 @@ class IngredientsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final model = context.watch<IngredientsViewModel>();
     final ready = model.status == LoadStatus.ready;
+    final pending = model.pending;
+    final settled = model.settled;
     return Scaffold(
       body: AdaptivePage(
         onBack: () => Navigator.pop(context),
@@ -45,16 +48,23 @@ class IngredientsScreen extends StatelessWidget {
           LoadStatus.ready => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (model.items.isNotEmpty)
+              if (pending.isNotEmpty) ...[
+                PendingIngredients(
+                  items: pending,
+                  onCorrect: (index) => _edit(context, index),
+                  onConfirm: model.confirm,
+                ),
+                const SizedBox(height: 14),
+              ],
+              if (settled.isNotEmpty)
                 AppCard(
                   padding: EdgeInsets.zero,
                   child: DividedColumn(
                     children: [
-                      for (final (index, item) in model.items.indexed)
+                      for (final (index, item) in settled)
                         _IngredientRow(
                           item: item,
                           onTap: () => _edit(context, index),
-                          onConfirm: () => model.confirm(index),
                         ),
                     ],
                   ),
@@ -69,11 +79,28 @@ class IngredientsScreen extends StatelessWidget {
           ),
         },
         footer: ready
-            ? FilledButton(
-                onPressed: model.canContinue
-                    ? () => Navigator.pop(context, model.items)
-                    : null,
-                child: const Text('Ver receitas'),
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (pending.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        pending.length == 1
+                            ? 'Falta 1 por rever'
+                            : 'Faltam ${pending.length} por rever',
+                        style: context.text.bodyMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  FilledButton(
+                    onPressed: model.canContinue
+                        ? () => Navigator.pop(context, model.items)
+                        : null,
+                    child: const Text('Ver receitas'),
+                  ),
+                ],
               )
             : null,
       ),
@@ -89,7 +116,6 @@ class _Lead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final count = model.items.length;
-    final pending = model.pendingCount;
     final (title, hint) = switch (model.status) {
       LoadStatus.loading => ('A ver a tua foto', 'Demora só uns segundos.'),
       LoadStatus.error => ('Algo correu mal', 'A tua foto não se perdeu.'),
@@ -99,11 +125,7 @@ class _Lead extends StatelessWidget {
       ),
       LoadStatus.ready => (
         count == 1 ? '1 ingrediente' : '$count ingredientes',
-        pending == 0
-            ? 'Está tudo confirmado. Toca num para o corrigir.'
-            : pending == 1
-            ? 'Falta confirmar 1. Toca num para o corrigir.'
-            : 'Falta confirmar $pending. Toca num para o corrigir.',
+        'Toca num ingrediente para o corrigir.',
       ),
     };
     return Column(
@@ -135,15 +157,10 @@ class _Lead extends StatelessWidget {
 }
 
 class _IngredientRow extends StatelessWidget {
-  const _IngredientRow({
-    required this.item,
-    required this.onTap,
-    required this.onConfirm,
-  });
+  const _IngredientRow({required this.item, required this.onTap});
 
   final Ingredient item;
   final VoidCallback onTap;
-  final VoidCallback onConfirm;
 
   @override
   Widget build(BuildContext context) => InkWell(
@@ -162,27 +179,7 @@ class _IngredientRow extends StatelessWidget {
             spacing: 12,
             children: [
               Text(item.name, style: context.text.bodyLarge),
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 12,
-                children: [
-                  Text(item.quantityLabel, style: context.text.bodyMedium),
-                  if (item.needsConfirmation)
-                    FilledButton(
-                      onPressed: onConfirm,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.accent,
-                        foregroundColor: AppColors.onAccent,
-                        minimumSize: const Size(0, 40),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                      ),
-                      child: Text(
-                        'Confirmar',
-                        semanticsLabel: 'Confirmar ${item.name}',
-                      ),
-                    ),
-                ],
-              ),
+              Text(item.quantityLabel, style: context.text.bodyMedium),
             ],
           ),
         ),
