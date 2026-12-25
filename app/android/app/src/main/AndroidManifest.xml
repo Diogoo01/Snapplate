@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The profile stays on this phone (ADR-024). -->
     <application
+        android:allowBackup="false"
         android:label="Snapplate"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

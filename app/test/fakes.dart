@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:snapplate/ingredients/ingredient.dart';
 import 'package:snapplate/ingredients/ingredient_repository.dart';
 import 'package:snapplate/photo/photo_service.dart';
+import 'package:snapplate/profile/profile.dart';
+import 'package:snapplate/profile/profile_service.dart';
 import 'package:snapplate/recipes/recipe.dart';
 import 'package:snapplate/recipes/recipe_repository.dart';
 
@@ -47,6 +50,26 @@ class FakeRecipeService implements RecipeService {
   @override
   Future<List<Recipe>> suggest(List<Ingredient> ingredients) =>
       answer(ingredients);
+}
+
+class FakeProfileService implements ProfileService {
+  FakeProfileService([this.saved = const Profile()]);
+
+  Profile saved;
+  bool fails = false;
+  int saves = 0;
+  Completer<void>? slow;
+
+  @override
+  Future<Profile> load() async => saved;
+
+  @override
+  Future<void> save(Profile profile, {required Profile previous}) async {
+    saves++;
+    await slow?.future;
+    if (fails) throw Exception('disk full');
+    saved = profile;
+  }
 }
 
 const eggs = Ingredient(name: 'Ovos', amount: 6, unit: 'unidade');
