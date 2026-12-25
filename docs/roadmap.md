@@ -22,7 +22,7 @@ primeiro diagrama atualizados.
 ## Fase 2 — Esqueleto da app *(atual)*
 - [x] Projeto Flutter criado com a stack escolhida, com ecrãs e dados de exemplo (#31)
 - [ ] CI no GitHub Actions segundo a ADR-008 (um job: build, testes unitários, lint), com os comandos do Flutter, com proteção da `main`; rever ADR-007 (auto-merge)
-- [ ] Skills e subagentes iniciais do Claude Code
+- [x] Skills e subagentes iniciais do Claude Code (#11)
 
 **Saída:** app "vazia" a compilar e CI verde em cada PR.
 
