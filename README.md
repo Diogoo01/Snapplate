@@ -5,7 +5,7 @@ ideias de refeições. Identifica os ingredientes, sugere receitas adequadas ao
 tempo e aos objetivos do utilizador e mostra as calorias por dose.
 Sem desperdício, sem contas.
 
-> **Estado:** spikes e decisões (Fase 1). Ainda não há código da aplicação.
+> **Estado:** primeiros ecrãs a funcionar com **dados de exemplo** (Fase 2). A foto ainda não é analisada.
 
 ## Documentação
 - [Visão do produto](docs/vision.md)
@@ -16,4 +16,19 @@ Sem desperdício, sem contas.
 - [Spikes](docs/spikes/)
 
 ## Como correr
-A definir quando o projeto Flutter for criado (Fase 2).
+Precisas do [Flutter](https://docs.flutter.dev/get-started/install) 3.50.2.
+
+```
+cd app
+flutter pub get
+flutter run              # telemóvel ou emulador ligado
+flutter run -d edge      # no browser (ou -d chrome)
+```
+
+Antes de cada PR:
+
+```
+dart format lib test
+flutter analyze
+flutter test
+```

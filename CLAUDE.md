@@ -58,7 +58,11 @@ Ver [docs/workflow.md](docs/workflow.md). Resumo: issue → branch
 | [docs/diagrams/](docs/diagrams/) | Diagramas |
 
 ## Estado atual
-Fase 1 — Spikes e decisões. Ainda **não existe código da app**, só apps de
-teste descartáveis (`spike-*/`). A app será em **Flutter** (ADR-016); o resto
-da stack está em "Decisões por tomar" em `docs/decisions.md`. Os spikes S5 e
-S7 foram feitos em Kotlin, antes dessa decisão: não servem de base à app.
+Fase 2 — Esqueleto da app. A app Flutter está em `app/` (ADR-018, ADR-020) e
+mostra o fluxo completo com **dados de exemplo**: ainda não fala com o Worker.
+Faltam alguns spikes da Fase 1 (ver `docs/spikes/README.md`) e as "Decisões por
+tomar" em `docs/decisions.md`. As pastas `spike-*/` são testes descartáveis e
+não servem de base à app; os spikes S5 e S7 foram feitos em Kotlin.
+
+Verificar antes de cada PR, dentro de `app/`: `dart format lib test`,
+`flutter analyze`, `flutter test`.

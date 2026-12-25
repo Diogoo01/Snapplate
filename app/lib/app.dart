@@ -1,0 +1,134 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import 'core/adaptive_page.dart';
+import 'core/app_theme.dart';
+import 'core/floating_nav.dart';
+import 'ingredients/ingredient.dart';
+import 'ingredients/ingredient_repository.dart';
+import 'ingredients/ingredients_screen.dart';
+import 'ingredients/ingredients_view_model.dart';
+import 'photo/home_screen.dart';
+import 'photo/photo_service.dart';
+import 'photo/photo_view_model.dart';
+import 'recipes/recipe_repository.dart';
+import 'recipes/recipes_screen.dart';
+import 'recipes/recipes_view_model.dart';
+
+/// Wires the dependencies (ADR-018). Tests pass their own services.
+class SnapplateApp extends StatelessWidget {
+  const SnapplateApp({
+    super.key,
+    required this.photoService,
+    required this.ingredientService,
+    required this.recipeService,
+  });
+
+  final PhotoService photoService;
+  final IngredientService ingredientService;
+  final RecipeService recipeService;
+
+  @override
+  Widget build(BuildContext context) => MultiProvider(
+    providers: [
+      Provider(create: (_) => IngredientRepository(ingredientService)),
+      ChangeNotifierProvider(create: (_) => PhotoViewModel(photoService)),
+      ChangeNotifierProvider(
+        create: (_) => RecipesViewModel(RecipeRepository(recipeService)),
+      ),
+    ],
+    child: MaterialApp(
+      title: 'Snapplate',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark), // follows the phone setting
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: systemBars(Theme.of(context).brightness),
+        child: child!,
+      ),
+      home: const AppShell(),
+    ),
+  );
+}
+
+/// The two tabs, the floating navigation and the photo flow.
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final photo = await context.read<PhotoViewModel>().recoverLost();
+      if (photo != null) await _review(photo);
+    });
+  }
+
+  Future<void> _pick(PhotoSource source) async {
+    final model = context.read<PhotoViewModel>();
+    final photo = await model.pick(source);
+    if (photo != null) {
+      await _review(photo);
+    } else if (model.error != null && mounted) {
+      setState(() => _tab = 0); // the message shows on the home tab
+    }
+  }
+
+  Future<void> _review(Uint8List photo) async {
+    if (!mounted) return;
+    final ingredients = await Navigator.push<List<Ingredient>>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider(
+          create: (context) =>
+              IngredientsViewModel(context.read<IngredientRepository>(), photo),
+          child: const IngredientsScreen(),
+        ),
+      ),
+    );
+    if (ingredients == null || !mounted) return;
+    setState(() => _tab = 1);
+    await context.read<RecipesViewModel>().suggest(ingredients);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final landscape = isLandscape(context);
+    return Scaffold(
+      body: Stack(
+        children: [
+          IndexedStack(
+            index: _tab,
+            sizing: StackFit.expand,
+            children: [
+              HomeScreen(onPick: _pick),
+              const RecipesScreen(),
+            ],
+          ),
+          SafeArea(
+            minimum: const EdgeInsets.all(16),
+            child: Align(
+              alignment: landscape
+                  ? Alignment.centerRight
+                  : Alignment.bottomCenter,
+              child: FloatingNav(
+                index: _tab,
+                vertical: landscape,
+                onSelect: (tab) => setState(() => _tab = tab),
+                onCamera: () => _pick(PhotoSource.camera),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
