@@ -32,11 +32,12 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | [021](#adr-021--logo-da-app) | Logo da app | Aceite | 2026-12-25 |
 | [022](#adr-022--ferramentas-do-claude-code-e-revisão-do-código) | Ferramentas do Claude Code e revisão do código | Aceite | 2026-12-25 |
 | [023](#adr-023--ilha-de-navegação-só-com-ícones) | Ilha de navegação só com ícones | Aceite | 2026-12-25 |
+| [024](#adr-024--dados-do-perfil-com-shared_preferences) | Dados do Perfil com `shared_preferences` | Aceite | 2026-12-25 |
 
 ## Decisões por tomar
 | ID | Decisão | Depende de |
 |---|---|---|
-| D10 | Persistência | — |
+| D-CONTAS | Login e dados na nuvem: Firebase ou Supabase | Spike por criar |
 | D17 | Testes de UI | S8 |
 | D-DIAG | Ferramenta de diagramas | — |
 
@@ -860,3 +861,36 @@ tema escuro não agradou. Era também preciso lugar para o Perfil.
 - No tema claro o ícone ativo usa um laranja mais escuro (`#B8531A`), porque o
   da app não tem contraste suficiente sobre branco.
 - Em ecrãs muito pequenos a ilha encolhe ligeiramente para caber.
+
+## ADR-024 — Dados do Perfil com `shared_preferences`
+- **Estado:** Aceite
+- **Data:** 2026-12-25
+- **Issue:** #42
+
+### Contexto
+O Perfil guarda poucas coisas: nome, restrições e tema. Têm de se manter ao
+fechar a app. Ainda não há login.
+
+### Opções consideradas
+1. **`shared_preferences`** — da equipa do Flutter, simples, própria para
+   definições. Contra: não serve para listas grandes nem para dados críticos.
+2. **Base de dados local (`drift`)** — aguenta histórico e pesquisas. Contra:
+   muito mais código e testes para guardar poucos valores.
+3. **Ficheiro escrito por nós** — controlo total. Contra: teríamos de tratar
+   erros e ficheiros estragados.
+
+### Decisão
+**Opção 1.** Quando houver login, os dados na nuvem ficam em **Firebase ou
+Supabase**, a escolher depois de um spike (D-CONTAS).
+
+- A versão no "Sobre" vem do `package_info_plus`, para não ser escrita à mão.
+- A cópia de segurança do Android fica desligada (`allowBackup="false"`): a app
+  diz que os dados ficam só no telemóvel.
+
+### Consequências
+- Quem reinstala a app volta a escolher. Ao trocar de telemóvel também, salvo se
+  a transferência direta do fabricante copiar os dados das apps.
+- Os nomes guardados das restrições não podem mudar; um teste confirma-o.
+- Receitas guardadas ou histórico precisam de outra solução.
+- Se a app tiver um tema diferente do telemóvel, o ecrã de arranque ainda segue
+  o do telemóvel.

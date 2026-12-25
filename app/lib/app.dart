@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'core/adaptive_page.dart';
 import 'core/app_theme.dart';
 import 'core/floating_nav.dart';
+import 'core/widgets.dart';
 import 'ingredients/ingredient.dart';
 import 'ingredients/ingredient_repository.dart';
 import 'ingredients/ingredients_screen.dart';
@@ -12,7 +13,10 @@ import 'ingredients/ingredients_view_model.dart';
 import 'photo/home_screen.dart';
 import 'photo/photo_service.dart';
 import 'photo/photo_view_model.dart';
+import 'profile/profile.dart';
 import 'profile/profile_screen.dart';
+import 'profile/profile_service.dart';
+import 'profile/profile_view_model.dart';
 import 'recipes/recipe_repository.dart';
 import 'recipes/recipes_screen.dart';
 import 'recipes/recipes_view_model.dart';
@@ -24,11 +28,19 @@ class SnapplateApp extends StatelessWidget {
     required this.photoService,
     required this.ingredientService,
     required this.recipeService,
+    required this.profileService,
+    this.profile = const Profile(),
+    this.version = '',
   });
 
   final PhotoService photoService;
   final IngredientService ingredientService;
   final RecipeService recipeService;
+  final ProfileService profileService;
+
+  /// Already loaded, so the first screen has the chosen theme.
+  final Profile profile;
+  final String version;
 
   @override
   Widget build(BuildContext context) => MultiProvider(
@@ -38,24 +50,30 @@ class SnapplateApp extends StatelessWidget {
       ChangeNotifierProvider(
         create: (_) => RecipesViewModel(RecipeRepository(recipeService)),
       ),
+      ChangeNotifierProvider(
+        create: (_) => ProfileViewModel(profileService, profile),
+      ),
     ],
-    child: MaterialApp(
+    builder: (context, _) => MaterialApp(
       title: 'Snapplate',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark), // follows the phone setting
+      darkTheme: buildTheme(Brightness.dark),
+      themeMode: context.select((ProfileViewModel m) => m.profile.theme),
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: systemBars(Theme.of(context).brightness),
         child: child!,
       ),
-      home: const AppShell(),
+      home: AppShell(version: version),
     ),
   );
 }
 
 /// The three tabs, the floating navigation and the photo flow.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  const AppShell({super.key, required this.version});
+
+  final String version;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -116,7 +134,12 @@ class _AppShellState extends State<AppShell> {
             children: [
               HomeScreen(key: const PageStorageKey('home'), onPick: _pick),
               RecipesScreen(key: PageStorageKey('recipes $_round')),
-              const ProfileScreen(key: PageStorageKey('profile')),
+              MessagePage(
+                child: ProfileScreen(
+                  key: const PageStorageKey('profile'),
+                  version: widget.version,
+                ),
+              ),
             ],
           ),
           SafeArea(

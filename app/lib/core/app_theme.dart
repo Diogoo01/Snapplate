@@ -13,6 +13,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.nav,
     required this.navMuted,
     required this.navActive,
+    required this.danger,
   });
 
   static const light = AppColors(
@@ -24,6 +25,7 @@ class AppColors extends ThemeExtension<AppColors> {
     nav: Color(0xFFFFFFFF),
     navMuted: Color(0xFF6B665E),
     navActive: Color(0xFFB8531A), // the accent is too pale on white
+    danger: Color(0xFFB3261E),
   );
 
   static const dark = AppColors(
@@ -35,6 +37,7 @@ class AppColors extends ThemeExtension<AppColors> {
     nav: Color(0xFF3A3632),
     navMuted: Color(0xFFC2BBB0),
     navActive: accent,
+    danger: Color(0xFFFF8A80),
   );
 
   /// The single accent. White on it is hard to read, so text uses [onAccent].
@@ -50,6 +53,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color nav;
   final Color navMuted;
   final Color navActive;
+  final Color danger;
 
   @override
   AppColors copyWith({
@@ -61,6 +65,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? nav,
     Color? navMuted,
     Color? navActive,
+    Color? danger,
   }) => AppColors(
     background: background ?? this.background,
     surface: surface ?? this.surface,
@@ -70,6 +75,7 @@ class AppColors extends ThemeExtension<AppColors> {
     nav: nav ?? this.nav,
     navMuted: navMuted ?? this.navMuted,
     navActive: navActive ?? this.navActive,
+    danger: danger ?? this.danger,
   );
 
   @override
@@ -84,6 +90,7 @@ class AppColors extends ThemeExtension<AppColors> {
       nav: Color.lerp(nav, other.nav, t)!,
       navMuted: Color.lerp(navMuted, other.navMuted, t)!,
       navActive: Color.lerp(navActive, other.navActive, t)!,
+      danger: Color.lerp(danger, other.danger, t)!,
     );
   }
 }
@@ -155,6 +162,12 @@ ThemeData buildTheme(Brightness brightness) {
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: colors.background,
       constraints: const BoxConstraints(maxWidth: 560),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: colors.ink,
+      contentTextStyle: style(16, FontWeight.w400, 1.25, colors.background),
+      shape: shape,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

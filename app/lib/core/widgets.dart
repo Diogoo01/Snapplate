@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive_page.dart';
 import 'app_theme.dart';
 
 /// White card (dark grey in the dark theme) that groups related rows.
@@ -29,9 +30,12 @@ class AppCard extends StatelessWidget {
 
 /// Rows separated by a thin line.
 class DividedColumn extends StatelessWidget {
-  const DividedColumn({super.key, required this.children});
+  const DividedColumn({super.key, required this.children, this.indent = 0});
 
   final List<Widget> children;
+
+  /// Free space at both ends of the lines.
+  final double indent;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -39,11 +43,48 @@ class DividedColumn extends StatelessWidget {
     children: [
       for (final (index, child) in children.indexed) ...[
         if (index > 0)
-          Divider(height: 1, thickness: 1, color: context.colors.line),
+          Divider(
+            height: 1,
+            thickness: 1,
+            indent: indent,
+            endIndent: indent,
+            color: context.colors.line,
+          ),
         child,
       ],
     ],
   );
+}
+
+/// A short message at the bottom of a [MessagePage]. [aboveNav] keeps it off the floating
+/// navigation.
+void showMessage(BuildContext context, String text, {bool aboveNav = false}) {
+  final landscape = isLandscape(context);
+  const nav = AdaptivePage.navExtent;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(text),
+        margin: EdgeInsets.fromLTRB(
+          20,
+          0,
+          aboveNav && landscape ? nav + 20 : 20,
+          aboveNav && !landscape ? nav : 16,
+        ),
+      ),
+    );
+}
+
+/// A page whose messages stay on it, instead of following to the next page.
+class MessagePage extends StatelessWidget {
+  const MessagePage({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      ScaffoldMessenger(child: Scaffold(body: child));
 }
 
 /// Until the app talks to the backend, results do not depend on the photo.

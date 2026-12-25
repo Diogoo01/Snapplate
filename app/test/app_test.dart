@@ -1,45 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:snapplate/app.dart';
 import 'package:snapplate/core/app_theme.dart';
 import 'package:snapplate/core/floating_nav.dart';
-import 'package:snapplate/ingredients/ingredient_repository.dart';
-import 'package:snapplate/recipes/recipe_repository.dart';
 
+import 'app_driver.dart';
 import 'fakes.dart';
-
-const portrait = Size(360, 740);
-const landscape = Size(740, 360);
-
-Future<void> start(
-  WidgetTester tester, {
-  Size size = portrait,
-  FakePhotoService? photos,
-  IngredientService ingredients = const SampleIngredientService(
-    delay: Duration.zero,
-  ),
-  RecipeService recipes = const SampleRecipeService(delay: Duration.zero),
-}) async {
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = size;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    SnapplateApp(
-      photoService: photos ?? FakePhotoService(),
-      ingredientService: ingredients,
-      recipeService: recipes,
-    ),
-  );
-  await tester.pumpAndSettle();
-}
-
-Future<void> tapText(WidgetTester tester, String text) async {
-  await tester.ensureVisible(find.text(text));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(text));
-  await tester.pumpAndSettle();
-}
 
 /// Photo, ingredients, recipes, one recipe and back.
 Future<void> walkThrough(WidgetTester tester) async {
@@ -63,12 +29,7 @@ Future<void> walkThrough(WidgetTester tester) async {
 }
 
 void main() {
-  // The real font: the test default is wider and would hide or fake overflows.
-  setUpAll(() async {
-    final font = FontLoader('IBM Plex Sans')
-      ..addFont(rootBundle.load('assets/fonts/IBMPlexSans.ttf'));
-    await font.load();
-  });
+  setUpAll(loadAppFont);
 
   // A layout overflow makes a widget test fail, so these cover every screen.
   for (final (name, size) in [
@@ -155,6 +116,7 @@ void main() {
         expect(ratio(c.ink, surface), greaterThan(4.5));
         expect(ratio(c.muted, surface), greaterThan(4.5));
       }
+      expect(ratio(c.danger, c.background), greaterThan(4.5));
       expect(ratio(c.navMuted, c.nav), greaterThan(4.5));
       expect(ratio(c.navActive, c.nav), greaterThan(4.5));
     }
