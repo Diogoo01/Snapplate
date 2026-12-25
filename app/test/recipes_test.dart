@@ -73,7 +73,7 @@ void main() {
       expect(top(), greaterThanOrEqualTo(0));
       expect(find.text('Sem sugestões'), findsOneWidget);
       await tapText(tester, 'Tirar foto');
-      expect(find.text('5 ingredientes'), findsOneWidget);
+      expect(find.text('Outra foto'), findsOneWidget);
     });
   }
 

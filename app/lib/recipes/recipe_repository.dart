@@ -75,6 +75,22 @@ class SampleRecipeService implements RecipeService {
         'Junta o queijo, dobra a omelete e serve.',
       ],
     ),
+    Recipe(
+      name: 'Massa com atum e tomate',
+      servings: 2,
+      timeMinutes: 20,
+      kcalPerServing: 375,
+      ingredients: [
+        RecipeIngredient('Massa', 160),
+        RecipeIngredient('Atum', 120),
+        RecipeIngredient('Tomates', 250),
+      ],
+      steps: [
+        'Coze a massa em água com sal durante 10 minutos.',
+        'Corta os tomates e deixa-os amolecer numa frigideira 5 minutos.',
+        'Junta o atum escorrido e a massa, envolve e serve.',
+      ],
+    ),
   ];
 }
 

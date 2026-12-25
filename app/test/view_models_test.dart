@@ -174,6 +174,9 @@ void main() {
 
   test('sample recipes only use what is at home', () async {
     const service = SampleRecipeService(delay: Duration.zero);
+    for (final answer in SampleIngredientService.answers) {
+      expect(await service.suggest(answer), isNotEmpty);
+    }
     expect(await service.suggest([eggs]), isEmpty);
     final found = await service.suggest([eggs, doubtfulCheese]);
     expect(found.single.name, 'Omelete de queijo');

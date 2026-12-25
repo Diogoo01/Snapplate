@@ -65,7 +65,7 @@ class AdaptivePage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: ListView(
+            child: SingleChildScrollView(
               key: const PageStorageKey('portrait'),
               padding: EdgeInsets.fromLTRB(
                 20,
@@ -73,13 +73,16 @@ class AdaptivePage extends StatelessWidget {
                 20,
                 reserveForNav ? navExtent + 16 : 20,
               ),
-              children: [
-                ?back,
-                if (back != null) const SizedBox(height: 8),
-                lead,
-                const SizedBox(height: 22),
-                body,
-              ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ?back,
+                  if (back != null) const SizedBox(height: 8),
+                  lead,
+                  const SizedBox(height: 22),
+                  body,
+                ],
+              ),
             ),
           ),
           if (footer != null)

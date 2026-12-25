@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snapplate/core/app_theme.dart';
 import 'package:snapplate/core/floating_nav.dart';
+import 'package:snapplate/ingredients/ingredient_repository.dart';
 
 import 'app_driver.dart';
 import 'fakes.dart';
@@ -136,6 +137,10 @@ void main() {
   testWidgets('recovers a photo if Android closed the app', (tester) async {
     await start(tester, photos: FakePhotoService(lost: testPhoto));
     expect(find.text('5 ingredientes'), findsOneWidget);
+    expect(
+      find.text('O Android fechou a app. Só recuperámos a última foto.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('says when a lost photo cannot be recovered', (tester) async {
@@ -300,7 +305,11 @@ void main() {
 
   testWidgets('a new list of recipes starts at the top', (tester) async {
     const upright = Size(320, 568);
-    await start(tester, size: upright);
+    await start(
+      tester,
+      size: upright,
+      ingredients: FakeIngredientService(SampleIngredientService.answers.first),
+    );
     Future<void> newRecipes() async {
       await tapText(tester, 'Está certo');
       await tapText(tester, 'Ver receitas');
@@ -330,7 +339,10 @@ void main() {
   });
 
   testWidgets('without recipes, the suggested way out works', (tester) async {
-    await start(tester);
+    await start(
+      tester,
+      ingredients: FakeIngredientService(SampleIngredientService.answers.first),
+    );
     await tapText(tester, 'Tirar foto');
     await tapText(tester, 'Ovos');
     await tapText(tester, 'Remover');

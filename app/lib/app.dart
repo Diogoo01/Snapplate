@@ -88,7 +88,7 @@ class _AppShellState extends State<AppShell> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final photo = await context.read<PhotoViewModel>().recoverLost();
-      if (photo != null) await _review(photo);
+      if (photo != null) await _review(photo, recovered: true);
     });
   }
 
@@ -102,14 +102,17 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
-  Future<void> _review(Uint8List photo) async {
+  Future<void> _review(Uint8List photo, {bool recovered = false}) async {
     if (!mounted) return;
     final ingredients = await Navigator.push<List<Ingredient>>(
       context,
       MaterialPageRoute(
         builder: (_) => ChangeNotifierProvider(
-          create: (context) =>
-              IngredientsViewModel(context.read<IngredientRepository>(), photo),
+          create: (context) => IngredientsViewModel(
+            context.read<IngredientRepository>(),
+            photo,
+            recovered: recovered,
+          ),
           child: const IngredientsScreen(),
         ),
       ),

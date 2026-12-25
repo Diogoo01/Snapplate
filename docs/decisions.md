@@ -958,4 +958,5 @@ apanha tudo. O MVP previa só uma foto, e uma segunda recomeçava a lista.
   todos os utilizadores ([ADR-009](#adr-009--modelo-de-visão-gemini-35-flash-lite-via-gemini-api)).
 - O mesmo ingrediente com nomes diferentes em duas fotos pode aparecer repetido;
   o utilizador remove-o na revisão.
-- Fica por fazer na issue #54.
+- Se o Android fechar a app com a câmara aberta, a lista perde-se: a app avisa que
+  só recuperou a última foto.

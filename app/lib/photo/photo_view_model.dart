@@ -32,6 +32,15 @@ class PhotoViewModel extends ChangeNotifier {
     }
   }
 
+  /// For a page that shows the error itself, so that the home tab does not
+  /// repeat it later.
+  String? takeError() {
+    final error = _error;
+    _error = null;
+    notifyListeners();
+    return error;
+  }
+
   /// Null when there is nothing to recover or when it fails (see [error]).
   Future<Uint8List?> recoverLost() async {
     try {
