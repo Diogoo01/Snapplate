@@ -21,10 +21,13 @@ class FakePhotoService implements PhotoService {
   Uint8List? lost;
   bool fails;
   bool lostFails;
+  PhotoSource? source;
 
   @override
-  Future<Uint8List?> pick(PhotoSource source) async =>
-      fails ? throw Exception('no camera') : testPhoto;
+  Future<Uint8List?> pick(PhotoSource source) async {
+    this.source = source;
+    return fails ? throw Exception('no camera') : testPhoto;
+  }
 
   @override
   Future<Uint8List?> recoverLost() async =>

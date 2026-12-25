@@ -136,7 +136,10 @@ class _AppShellState extends State<AppShell> {
             sizing: StackFit.expand,
             children: [
               HomeScreen(key: const PageStorageKey('home'), onPick: _pick),
-              RecipesScreen(key: PageStorageKey('recipes $_round')),
+              RecipesScreen(
+                key: PageStorageKey('recipes $_round'),
+                onTakePhoto: () => _pick(PhotoSource.camera),
+              ),
               MessagePage(
                 resizeForKeyboard: false,
                 child: ProfileScreen(
