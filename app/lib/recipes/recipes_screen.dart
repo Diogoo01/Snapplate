@@ -3,55 +3,66 @@ import 'package:provider/provider.dart';
 
 import '../core/adaptive_page.dart';
 import '../core/app_theme.dart';
+import '../core/centered_message.dart';
 import '../core/widgets.dart';
 import 'recipe.dart';
 import 'recipe_screen.dart';
 import 'recipes_view_model.dart';
 
 class RecipesScreen extends StatelessWidget {
-  const RecipesScreen({super.key});
+  const RecipesScreen({super.key, required this.onTakePhoto});
+
+  final VoidCallback onTakePhoto;
 
   @override
   Widget build(BuildContext context) {
     final model = context.watch<RecipesViewModel>();
-    final count = model.recipes.length;
-    final (title, hint) = switch (model.status) {
-      RecipesStatus.idle => (
-        'Ainda sem receitas',
-        'Tira uma foto ao frigorífico para receberes ideias.',
+    return switch (model.status) {
+      RecipesStatus.idle => CenteredMessage(
+        icon: const Icon(Icons.restaurant_rounded),
+        title: 'Sem receitas',
+        text: 'Começa por uma foto do frigorífico ou da despensa.',
+        action: 'Tirar foto',
+        onAction: onTakePhoto,
       ),
-      RecipesStatus.loading => ('A pensar em ideias', 'Só com o que tens.'),
-      RecipesStatus.error => ('Algo correu mal', 'A tua lista não se perdeu.'),
-      RecipesStatus.ready when count == 0 => (
-        'Nenhuma ideia desta vez',
-        'Tira outra foto e adiciona à lista o que faltar.',
+      RecipesStatus.loading => const CenteredMessage(
+        icon: CircularProgressIndicator(color: AppColors.accent),
+        title: 'A preparar sugestões',
+        text: 'Demora só alguns segundos.',
       ),
-      RecipesStatus.ready => (
-        count == 1 ? '1 ideia para hoje' : '$count ideias para hoje',
-        'Primeiro as que usam mais do que tens.',
+      RecipesStatus.error => CenteredMessage(
+        icon: const Icon(Icons.wifi_off_rounded),
+        title: 'Algo correu mal',
+        text: 'Verifica a ligação à internet. A tua lista não se perdeu.',
+        action: 'Tentar outra vez',
+        onAction: model.retry,
+        announce: true,
       ),
-    };
-    return AdaptivePage(
-      reserveForNav: true,
-      lead: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: context.text.headlineMedium),
-          const SizedBox(height: 8),
-          Text(hint, style: context.text.bodyMedium),
-          if (model.status == RecipesStatus.ready) const SampleDataNote(),
-        ],
+      RecipesStatus.ready when model.recipes.isEmpty => CenteredMessage(
+        icon: const Icon(Icons.search_off_rounded),
+        title: 'Sem sugestões',
+        text: 'Tira outra foto e acrescenta à lista o que faltar.',
+        action: 'Tirar foto',
+        onAction: onTakePhoto,
+        announce: true,
       ),
-      body: switch (model.status) {
-        RecipesStatus.idle => const SizedBox.shrink(),
-        RecipesStatus.loading => const LoadStateView.loading(
-          'A escolher receitas…',
+      RecipesStatus.ready => AdaptivePage(
+        reserveForNav: true,
+        lead: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Receitas', style: context.text.headlineMedium),
+            const SizedBox(height: 6),
+            Text(
+              'Escolhe o que vais cozinhar',
+              style: context.text.bodyLarge?.copyWith(
+                color: context.colors.muted,
+              ),
+            ),
+            const SampleDataNote(),
+          ],
         ),
-        RecipesStatus.error => LoadStateView.error(
-          'Não foi possível criar receitas. Verifica a ligação à internet.',
-          onRetry: model.retry,
-        ),
-        RecipesStatus.ready => Column(
+        body: Column(
           spacing: 12,
           children: [
             for (final recipe in model.recipes)
@@ -62,8 +73,8 @@ class RecipesScreen extends StatelessWidget {
               ),
           ],
         ),
-      },
-    );
+      ),
+    };
   }
 }
 

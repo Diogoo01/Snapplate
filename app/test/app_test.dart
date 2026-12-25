@@ -13,7 +13,7 @@ Future<void> walkThrough(WidgetTester tester) async {
   expect(find.text('5 ingredientes'), findsOneWidget);
   await tapText(tester, 'Confirmar');
   await tapText(tester, 'Ver receitas');
-  expect(find.text('3 ideias para hoje'), findsOneWidget);
+  expect(find.text('Escolhe o que vais cozinhar'), findsOneWidget);
   await tapText(tester, 'Omelete de queijo');
   expect(find.text('Preparação'), findsOneWidget);
   // With large text the page may be scrolled down to the button.
@@ -276,9 +276,12 @@ void main() {
     await tapText(tester, 'Confirmar');
     await tapText(tester, 'Ver receitas');
     // Each tab keeps its own position.
-    await tester.drag(find.text('3 ideias para hoje'), const Offset(0, -15));
+    await tester.drag(
+      find.text('Escolhe o que vais cozinhar'),
+      const Offset(0, -15),
+    );
     await tester.pumpAndSettle();
-    List<double> tabs() => [top('Boa luz'), top('3 ideias para hoje')];
+    List<double> tabs() => [top('Boa luz'), top('Escolhe o que vais cozinhar')];
     final before = tabs();
     await turn(onItsSide);
     await turn(upright);
@@ -302,12 +305,16 @@ void main() {
       await tapText(tester, 'Ver receitas');
     }
 
-    double title() => tester.getTopLeft(find.text('3 ideias para hoje')).dy;
+    double title() =>
+        tester.getTopLeft(find.text('Escolhe o que vais cozinhar')).dy;
 
     await tapText(tester, 'Tirar foto');
     await newRecipes();
     final atTop = title();
-    await tester.drag(find.text('3 ideias para hoje'), const Offset(0, -15));
+    await tester.drag(
+      find.text('Escolhe o que vais cozinhar'),
+      const Offset(0, -15),
+    );
     await tester.pumpAndSettle();
     expect(title(), lessThan(atTop));
 
@@ -329,12 +336,11 @@ void main() {
     await tapText(tester, 'Confirmar');
     await tapText(tester, 'Ver receitas');
     expect(
-      find.text('Tira outra foto e adiciona à lista o que faltar.'),
+      find.text('Tira outra foto e acrescenta à lista o que faltar.'),
       findsOneWidget,
     );
 
-    await tester.tap(find.byTooltip('Tirar foto'));
-    await tester.pumpAndSettle();
+    await tapText(tester, 'Tirar foto');
     await tapText(tester, 'Ovos');
     await tapText(tester, 'Remover');
     await tapText(tester, 'Adicionar');
@@ -342,7 +348,7 @@ void main() {
     await tapText(tester, 'Guardar');
     await tapText(tester, 'Confirmar');
     await tapText(tester, 'Ver receitas');
-    expect(find.text('3 ideias para hoje'), findsOneWidget);
+    expect(find.text('Escolhe o que vais cozinhar'), findsOneWidget);
   });
 
   testWidgets('screen readers hear which ingredient to confirm', (
@@ -386,7 +392,7 @@ void main() {
     expectAnnounced('Não foi possível ler a foto');
     await tapText(tester, 'Tentar outra vez');
     await tapText(tester, 'Ver receitas');
-    expectAnnounced('Não foi possível criar receitas');
+    expectAnnounced('Algo correu mal');
     await tapText(tester, 'Tentar outra vez');
     expect(find.text('Ovo cozido'), findsOneWidget);
   });
