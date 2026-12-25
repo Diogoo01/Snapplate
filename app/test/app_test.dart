@@ -15,6 +15,10 @@ Future<void> start(
   WidgetTester tester, {
   Size size = portrait,
   FakePhotoService? photos,
+  IngredientService ingredients = const SampleIngredientService(
+    delay: Duration.zero,
+  ),
+  RecipeService recipes = const SampleRecipeService(delay: Duration.zero),
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -22,8 +26,8 @@ Future<void> start(
   await tester.pumpWidget(
     SnapplateApp(
       photoService: photos ?? FakePhotoService(),
-      ingredientService: const SampleIngredientService(delay: Duration.zero),
-      recipeService: const SampleRecipeService(delay: Duration.zero),
+      ingredientService: ingredients,
+      recipeService: recipes,
     ),
   );
   await tester.pumpAndSettle();
@@ -166,5 +170,185 @@ void main() {
   testWidgets('recovers a photo if Android closed the app', (tester) async {
     await start(tester, photos: FakePhotoService(lost: testPhoto));
     expect(find.text('5 ingredientes'), findsOneWidget);
+  });
+
+  testWidgets('says when a lost photo cannot be recovered', (tester) async {
+    await start(tester, photos: FakePhotoService(lostFails: true));
+    expect(
+      find.textContaining('Não foi possível recuperar a última foto'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the system bars do not cover the sheet buttons', (tester) async {
+    await start(tester);
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+    await tapText(tester, 'Tirar foto');
+    await tapText(tester, 'Leite');
+    final remove = find.widgetWithText(TextButton, 'Remover');
+    expect(tester.getBottomLeft(remove).dy, lessThanOrEqualTo(740 - 48));
+
+    // The keyboard covers the navigation bar, so only the keyboard counts.
+    tester.view.padding = FakeViewPadding.zero;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(remove);
+    await tester.pumpAndSettle();
+    expect(tester.getBottomLeft(remove).dy, 740 - 300 - 16);
+  });
+
+  testWidgets('system bar icons contrast with the theme', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await start(tester);
+    for (final (theme, icons) in [
+      (Brightness.light, Brightness.dark),
+      (Brightness.dark, Brightness.light),
+    ]) {
+      tester.platformDispatcher.platformBrightnessTestValue = theme;
+      await tester.pumpAndSettle();
+      final style = SystemChrome.latestStyle!;
+      expect(style.statusBarIconBrightness, icons);
+      expect(style.systemNavigationBarIconBrightness, icons);
+      expect(style.systemNavigationBarContrastEnforced, isFalse);
+    }
+  });
+
+  testWidgets('turning the phone and back keeps the scroll', (tester) async {
+    const upright = Size(320, 568);
+    const onItsSide = Size(568, 320);
+    Future<void> turn(Size size) async {
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+    }
+
+    double top(String text) =>
+        tester.getTopLeft(find.text(text, skipOffstage: false)).dy;
+
+    await start(tester, size: upright);
+    await tester.drag(find.text('Boa luz'), const Offset(0, -120));
+    await tester.pumpAndSettle();
+    final home = top('Boa luz');
+    await turn(onItsSide);
+    await turn(upright);
+    expect(top('Boa luz'), home);
+
+    await tapText(tester, 'Tirar foto');
+    await tapText(tester, 'Confirmar');
+    await tapText(tester, 'Ver receitas');
+    // Each tab keeps its own position.
+    await tester.drag(find.text('3 ideias para hoje'), const Offset(0, -15));
+    await tester.pumpAndSettle();
+    List<double> tabs() => [top('Boa luz'), top('3 ideias para hoje')];
+    final before = tabs();
+    await turn(onItsSide);
+    await turn(upright);
+    expect(tabs(), before);
+
+    await tapText(tester, 'Omelete de queijo');
+    await turn(onItsSide);
+    await tester.drag(find.text('Preparação'), const Offset(0, -100));
+    await tester.pumpAndSettle();
+    final steps = top('Preparação');
+    await turn(upright);
+    await turn(onItsSide);
+    expect(top('Preparação'), steps);
+  });
+
+  testWidgets('a new list of recipes starts at the top', (tester) async {
+    const upright = Size(320, 568);
+    await start(tester, size: upright);
+    Future<void> newRecipes() async {
+      await tapText(tester, 'Confirmar');
+      await tapText(tester, 'Ver receitas');
+    }
+
+    double title() => tester.getTopLeft(find.text('3 ideias para hoje')).dy;
+
+    await tapText(tester, 'Tirar foto');
+    await newRecipes();
+    final atTop = title();
+    await tester.drag(find.text('3 ideias para hoje'), const Offset(0, -15));
+    await tester.pumpAndSettle();
+    expect(title(), lessThan(atTop));
+
+    await tester.tap(find.byTooltip('Tirar foto'));
+    await tester.pumpAndSettle();
+    await newRecipes();
+    tester.view.physicalSize = const Size(568, 320);
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = upright;
+    await tester.pumpAndSettle();
+    expect(title(), atTop);
+  });
+
+  testWidgets('without recipes, the suggested way out works', (tester) async {
+    await start(tester);
+    await tapText(tester, 'Tirar foto');
+    await tapText(tester, 'Ovos');
+    await tapText(tester, 'Remover');
+    await tapText(tester, 'Confirmar');
+    await tapText(tester, 'Ver receitas');
+    expect(
+      find.text('Tira outra foto e adiciona à lista o que faltar.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byTooltip('Tirar foto'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Ovos');
+    await tapText(tester, 'Remover');
+    await tapText(tester, 'Adicionar');
+    await tester.enterText(find.byType(TextFormField).first, 'Ovos');
+    await tapText(tester, 'Guardar');
+    await tapText(tester, 'Confirmar');
+    await tapText(tester, 'Ver receitas');
+    expect(find.text('3 ideias para hoje'), findsOneWidget);
+  });
+
+  testWidgets('screen readers hear which ingredient to confirm', (
+    tester,
+  ) async {
+    await start(
+      tester,
+      ingredients: FakeIngredientService([eggs, doubtfulCheese]),
+    );
+    await tapText(tester, 'Tirar foto');
+    expect(find.bySemanticsLabel('Confirmar Queijo'), findsOneWidget);
+  });
+
+  testWidgets('errors are announced and recipes can be retried', (
+    tester,
+  ) async {
+    void expectAnnounced(String message) => expect(
+      tester.getSemantics(find.textContaining(message)),
+      isSemantics(isLiveRegion: true),
+    );
+
+    final photos = FakePhotoService(fails: true);
+    var calls = 0;
+    await start(
+      tester,
+      photos: photos,
+      ingredients: FakeIngredientService([eggs], failures: 1),
+      recipes: FakeRecipeService(
+        (_) async => calls++ == 0
+            ? throw Exception('busy')
+            : [
+                recipe('Ovo cozido', ['Ovos']),
+              ],
+      ),
+    );
+    await tapText(tester, 'Tirar foto');
+    expectAnnounced('Não foi possível abrir a câmara');
+
+    photos.fails = false;
+    await tapText(tester, 'Tirar foto');
+    expectAnnounced('Não foi possível ler a foto');
+    await tapText(tester, 'Tentar outra vez');
+    await tapText(tester, 'Ver receitas');
+    expectAnnounced('Não foi possível criar receitas');
+    await tapText(tester, 'Tentar outra vez');
+    expect(find.text('Ovo cozido'), findsOneWidget);
   });
 }

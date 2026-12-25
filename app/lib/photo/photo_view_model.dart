@@ -32,10 +32,13 @@ class PhotoViewModel extends ChangeNotifier {
     }
   }
 
+  /// Null when there is nothing to recover or when it fails (see [error]).
   Future<Uint8List?> recoverLost() async {
     try {
       return await _service.recoverLost();
     } on Exception {
+      _error = 'Não foi possível recuperar a última foto. Tira outra ou escolhe uma da galeria.';
+      notifyListeners();
       return null;
     }
   }

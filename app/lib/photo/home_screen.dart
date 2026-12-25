@@ -63,12 +63,16 @@ class HomeScreen extends StatelessWidget {
           if (error != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: Row(
-                children: [
-                  const Icon(Icons.error_outline_rounded, size: 20),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(error, style: context.text.bodyLarge)),
-                ],
+              child: Semantics(
+                container: true,
+                liveRegion: true, // screen readers announce it
+                child: Row(
+                  children: [
+                    const Icon(Icons.error_outline_rounded, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(error, style: context.text.bodyLarge)),
+                  ],
+                ),
               ),
             ),
         ],

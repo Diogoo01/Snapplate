@@ -158,4 +158,12 @@ SystemUiOverlayStyle systemBars(Brightness brightness) =>
         .copyWith(
           statusBarColor: const Color(0x00000000),
           systemNavigationBarColor: const Color(0x00000000),
+          // Android's own scrim keeps the old colour when the theme changes.
+          systemNavigationBarContrastEnforced: false,
+          // SystemUiOverlayStyle.dark leaves these light.
+          // Shortcut: they stay grey if the theme turns dark while the app is open;
+          // revisit when Flutter updates them without a restart.
+          systemNavigationBarIconBrightness: brightness == Brightness.light
+              ? Brightness.dark
+              : Brightness.light,
         );

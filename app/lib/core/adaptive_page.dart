@@ -10,6 +10,9 @@ bool isLandscape(BuildContext context) {
 
 /// One column in portrait: [lead], [body], then [footer] pinned at the bottom.
 /// Two columns in landscape: [lead] and [footer] on the left, [body] on the right.
+///
+/// The scroll keys keep each layout's position when the phone turns and comes
+/// back. Pages that share a route need their own [PageStorageKey].
 class AdaptivePage extends StatelessWidget {
   const AdaptivePage({
     super.key,
@@ -59,6 +62,7 @@ class AdaptivePage extends StatelessWidget {
         children: [
           Expanded(
             child: ListView(
+              key: const PageStorageKey('portrait'),
               padding: EdgeInsets.fromLTRB(
                 20,
                 back == null ? 28 : 8,
@@ -95,6 +99,7 @@ class AdaptivePage extends StatelessWidget {
           // scrolls when the text is large or the screen is very short.
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
+              key: const PageStorageKey('landscape lead'),
               padding: const EdgeInsets.fromLTRB(20, 16, 12, 16),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
@@ -122,6 +127,7 @@ class AdaptivePage extends StatelessWidget {
         Expanded(
           flex: 5,
           child: SingleChildScrollView(
+            key: const PageStorageKey('landscape body'),
             padding: const EdgeInsets.fromLTRB(12, 16, 20, 16),
             child: body,
           ),

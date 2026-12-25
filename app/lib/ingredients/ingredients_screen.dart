@@ -176,7 +176,10 @@ class _IngredientRow extends StatelessWidget {
                         minimumSize: const Size(0, 40),
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                       ),
-                      child: const Text('Confirmar'),
+                      child: Text(
+                        'Confirmar',
+                        semanticsLabel: 'Confirmar ${item.name}',
+                      ),
                     ),
                 ],
               ),
