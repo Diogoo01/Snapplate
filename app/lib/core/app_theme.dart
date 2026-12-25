@@ -41,7 +41,7 @@ class AppColors extends ThemeExtension<AppColors> {
   );
 
   /// The single accent. White on it is hard to read, so text uses [onAccent].
-  static const accent = Color(0xFFFC9C65);
+  static const accent = Color(0xFFFC8C55);
   static const onAccent = Color(0xFF282624);
   static const navShadow = Color(0x80282624);
 
