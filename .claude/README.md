@@ -5,7 +5,7 @@ Configuração partilhada do Claude Code para este projeto.
 | Peça | Para que serve | Quando se usa |
 |---|---|---|
 | [`skills/adr/`](skills/adr/SKILL.md) | Skill `/adr`: regista uma decisão já tomada e verifica o índice | Depois de escolheres entre opções |
-| [`skills/task/`](skills/task/SKILL.md) | Skill `/task`: issue, board, branch, PR e merge com aprovação | No início e no fim de cada task |
+| [`skills/task/`](skills/task/SKILL.md) | Skill `/task`: issue, board, branch, PR e merge com aprovação | Ao combinar algo para depois, e no início e no fim de cada task |
 | [`agents/flutter-reviewer.md`](agents/flutter-reviewer.md) | Subagente que revê código Dart sem o poder alterar | Antes de abrir um PR com código da app |
 
 Uma **skill** é um conjunto de instruções que o Claude segue na própria

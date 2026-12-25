@@ -4,10 +4,12 @@
 A skill `/task` conduz estes passos ([.claude/README.md](../.claude/README.md)).
 
 1. **Issue** — criada a partir do template (task, spike ou bug), com
-   critério de aceitação.
+   critério de aceitação. O que se combina para mais tarde ganha logo uma issue,
+   em *Todo*.
 2. **Branch** — a partir da `main`: `tipo/NN-descricao`.
 3. **Trabalho** — commits pequenos (Conventional Commits).
 4. **PR** — descrição com `Closes #NN` e checklist do critério de aceitação.
+   Se muda a app, sobe a versão ([ADR-025](decisions.md#adr-025--versão-da-app-em-cada-entrega)).
 5. **CI** — build, testes unitários e lint têm de passar.
 6. **Revisão** — com código da app, o subagente `flutter-reviewer` revê antes do
    PR. O PR explica o que muda na app e o que falta verificar; o utilizador

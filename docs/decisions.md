@@ -33,6 +33,7 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | [022](#adr-022--ferramentas-do-claude-code-e-revisão-do-código) | Ferramentas do Claude Code e revisão do código | Aceite | 2026-12-25 |
 | [023](#adr-023--ilha-de-navegação-só-com-ícones) | Ilha de navegação só com ícones | Aceite | 2026-12-25 |
 | [024](#adr-024--dados-do-perfil-com-shared_preferences) | Dados do Perfil com `shared_preferences` | Aceite | 2026-12-25 |
+| [025](#adr-025--versão-da-app-em-cada-entrega) | Versão da app em cada entrega | Aceite | 2026-12-25 |
 
 ## Decisões por tomar
 | ID | Decisão | Depende de |
@@ -894,3 +895,32 @@ Supabase**, a escolher depois de um spike (D-CONTAS).
 - Receitas guardadas ou histórico precisam de outra solução.
 - Se a app tiver um tema diferente do telemóvel, o ecrã de arranque ainda segue
   o do telemóvel.
+
+## ADR-025 — Versão da app em cada entrega
+- **Estado:** Aceite
+- **Data:** 2026-12-25
+- **Issue:** #49
+
+### Contexto
+O Perfil mostra a versão da app, que estava em 0.1.0 desde o início. Era preciso
+decidir quando muda.
+
+### Opções consideradas
+1. **Em cada entrega que muda a app** — sabe-se sempre que versão está no
+   telemóvel. Contra: é mais um passo em cada PR.
+2. **Só em marcos grandes** — menos trabalho. Contra: versões diferentes mostram
+   o mesmo número.
+
+### Decisão
+**Opção 1**, no campo `version` do `app/pubspec.yaml` (`0.2.0+2`):
+- novidade: sobe o número do meio (0.2.0 → 0.3.0);
+- correção ou ajuste: sobe o último (0.2.0 → 0.2.1);
+- publicação na loja: 1.0.0;
+- o número depois do `+` sobe sempre um, porque o Android o exige para atualizar.
+
+PRs que não mudam a app (documentação, CI, ferramentas) não mexem na versão.
+
+### Consequências
+- Dois PRs abertos ao mesmo tempo podem escolher o mesmo número: o segundo
+  acerta-o antes do merge.
+- O Perfil sai como 0.2.0, num PR à parte.
