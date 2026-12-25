@@ -30,5 +30,8 @@ Referenciar a issue no corpo ou no PR (`Refs #12`, `Closes #12`).
 Exemplos: `docs/3-project-structure`, `spike/5-gemini-vision`, `feat/12-photo-picker`.
 
 ## Código Dart
-A definir com as decisões D5–D7 e D18. Até lá, seguir o
-[Effective Dart](https://dart.dev/effective-dart) e formatar com `dart format`.
+Seguir o [Effective Dart](https://dart.dev/effective-dart) e formatar com
+`dart format`. Regras de lint a definir com a D18.
+
+Nomes pelo papel da classe ([ADR-018](decisions.md#adr-018--arquitetura-mvvm-com-provider-num-só-projeto)): `XScreen`, `XViewModel`,
+`XRepository`, `XService`. Uma pasta por funcionalidade em `lib/`.
