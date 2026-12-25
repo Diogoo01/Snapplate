@@ -53,12 +53,14 @@ class _IngredientSheetState extends State<_IngredientSheet> {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    // Keeps the fields above the keyboard.
+    // Keeps the buttons above the keyboard and the system navigation bar.
     padding: EdgeInsets.fromLTRB(
       20,
       24,
       20,
-      16 + MediaQuery.viewInsetsOf(context).bottom,
+      16 +
+          MediaQuery.viewInsetsOf(context).bottom +
+          MediaQuery.paddingOf(context).bottom,
     ),
     child: Form(
       key: _form,

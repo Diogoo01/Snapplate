@@ -82,7 +82,15 @@ class LoadStateView extends StatelessWidget {
         else
           const Icon(Icons.error_outline_rounded),
         const SizedBox(height: 16),
-        Text(message, style: context.text.bodyLarge, textAlign: .center),
+        Semantics(
+          container: true,
+          liveRegion: onRetry != null, // screen readers announce errors
+          child: Text(
+            message,
+            style: context.text.bodyLarge,
+            textAlign: .center,
+          ),
+        ),
         if (onRetry != null)
           TextButton(onPressed: onRetry, child: const Text('Tentar outra vez')),
       ],

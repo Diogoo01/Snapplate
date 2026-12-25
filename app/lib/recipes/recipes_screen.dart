@@ -24,7 +24,7 @@ class RecipesScreen extends StatelessWidget {
       RecipesStatus.error => ('Algo correu mal', 'A tua lista não se perdeu.'),
       RecipesStatus.ready when count == 0 => (
         'Nenhuma ideia desta vez',
-        'Tira outra foto ou confirma mais ingredientes.',
+        'Tira outra foto e adiciona à lista o que faltar.',
       ),
       RecipesStatus.ready => (
         count == 1 ? '1 ideia para hoje' : '$count ideias para hoje',

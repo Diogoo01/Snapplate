@@ -62,6 +62,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _tab = 0;
+  int _round = 0; // a new list of recipes starts at the top
 
   @override
   void initState() {
@@ -95,7 +96,10 @@ class _AppShellState extends State<AppShell> {
       ),
     );
     if (ingredients == null || !mounted) return;
-    setState(() => _tab = 1);
+    setState(() {
+      _tab = 1;
+      _round++;
+    });
     await context.read<RecipesViewModel>().suggest(ingredients);
   }
 
@@ -109,8 +113,8 @@ class _AppShellState extends State<AppShell> {
             index: _tab,
             sizing: StackFit.expand,
             children: [
-              HomeScreen(onPick: _pick),
-              const RecipesScreen(),
+              HomeScreen(key: const PageStorageKey('home'), onPick: _pick),
+              RecipesScreen(key: PageStorageKey('recipes $_round')),
             ],
           ),
           SafeArea(

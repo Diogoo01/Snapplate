@@ -1,14 +1,35 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:snapplate/ingredients/ingredient.dart';
 import 'package:snapplate/ingredients/ingredient_repository.dart';
 import 'package:snapplate/ingredients/ingredients_view_model.dart';
+import 'package:snapplate/photo/photo_service.dart';
+import 'package:snapplate/photo/photo_view_model.dart';
 import 'package:snapplate/recipes/recipe.dart';
 import 'package:snapplate/recipes/recipe_repository.dart';
 import 'package:snapplate/recipes/recipes_view_model.dart';
 
 import 'fakes.dart';
+
+class _SlowPhotoService extends FakePhotoService {
+  final answer = Completer<Uint8List?>();
+  int calls = 0;
+
+  @override
+  Future<Uint8List?> pick(PhotoSource source) {
+    calls++;
+    return answer.future;
+  }
+}
+
+class _FailedRecoveryPicker extends ImagePicker {
+  @override
+  Future<LostDataResponse> retrieveLostData() async =>
+      LostDataResponse(exception: PlatformException(code: 'lost'));
+}
 
 void main() {
   group('amounts', () {
@@ -69,7 +90,53 @@ void main() {
     });
   });
 
+  group('PhotoViewModel', () {
+    test('ignores a second request while the first is open', () async {
+      final service = _SlowPhotoService();
+      final model = PhotoViewModel(service);
+      final first = model.pick(PhotoSource.camera);
+      expect(await model.pick(PhotoSource.gallery), isNull);
+      expect(service.calls, 1);
+
+      service.answer.complete(testPhoto);
+      expect(await first, testPhoto);
+      await model.pick(PhotoSource.gallery);
+      expect(service.calls, 2);
+    });
+
+    test('reports the error Android returns for a lost photo', () async {
+      final model = PhotoViewModel(
+        ImagePickerPhotoService(_FailedRecoveryPicker()),
+      );
+      expect(await model.recoverLost(), isNull);
+      expect(model.error, isNotNull);
+    });
+  });
+
   group('RecipesViewModel', () {
+    test('can try again with the same list after an error', () async {
+      final requests = <List<Ingredient>>[];
+      final model = RecipesViewModel(
+        RecipeRepository(
+          FakeRecipeService((ingredients) async {
+            requests.add(ingredients);
+            if (requests.length == 1) throw Exception('busy');
+            return [
+              recipe('Ovo', ['Ovos']),
+            ];
+          }),
+        ),
+      );
+      await model.suggest([eggs]);
+      expect(model.status, RecipesStatus.error);
+      await model.retry();
+      expect(model.status, RecipesStatus.ready);
+      expect(requests, [
+        [eggs],
+        [eggs],
+      ]);
+    });
+
     test('puts recipes that use more of what is at home first', () async {
       final model = RecipesViewModel(
         RecipeRepository(

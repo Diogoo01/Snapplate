@@ -158,4 +158,10 @@ SystemUiOverlayStyle systemBars(Brightness brightness) =>
         .copyWith(
           statusBarColor: const Color(0x00000000),
           systemNavigationBarColor: const Color(0x00000000),
+          // Android's own scrim keeps the old colour when the theme changes.
+          systemNavigationBarContrastEnforced: false,
+          // SystemUiOverlayStyle.dark leaves these light.
+          systemNavigationBarIconBrightness: brightness == Brightness.light
+              ? Brightness.dark
+              : Brightness.light,
         );

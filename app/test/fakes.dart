@@ -13,17 +13,19 @@ final testPhoto = base64Decode(
 );
 
 class FakePhotoService implements PhotoService {
-  FakePhotoService({this.lost, this.fails = false});
+  FakePhotoService({this.lost, this.fails = false, this.lostFails = false});
 
   Uint8List? lost;
   bool fails;
+  bool lostFails;
 
   @override
   Future<Uint8List?> pick(PhotoSource source) async =>
       fails ? throw Exception('no camera') : testPhoto;
 
   @override
-  Future<Uint8List?> recoverLost() async => lost;
+  Future<Uint8List?> recoverLost() async =>
+      lostFails ? throw Exception('lost') : lost;
 }
 
 class FakeIngredientService implements IngredientService {

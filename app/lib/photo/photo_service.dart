@@ -8,6 +8,7 @@ abstract interface class PhotoService {
   Future<Uint8List?> pick(PhotoSource source);
 
   /// A photo taken just before Android closed the app to free memory, if any.
+  /// Throws if there was one but it could not be recovered.
   Future<Uint8List?> recoverLost();
 }
 
@@ -36,6 +37,7 @@ class ImagePickerPhotoService implements PhotoService {
   Future<Uint8List?> recoverLost() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
     final lost = await _picker.retrieveLostData();
+    if (lost.exception case final error?) throw error;
     return lost.file?.readAsBytes();
   }
 }
