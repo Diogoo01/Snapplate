@@ -28,6 +28,9 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | [017](#adr-017--captura-com-image_picker-foto-a-1024-px-q85) | Captura com `image_picker`, foto a 1024 px (q85) | Aceite | 2026-12-22 |
 | [018](#adr-018--arquitetura-mvvm-com-provider-num-só-projeto) | Arquitetura: MVVM com Provider, num só projeto | Aceite | 2026-12-25 |
 | [019](#adr-019--rede-testes-lint-e-atualizações-da-app) | Rede, testes, lint e atualizações da app | Aceite | 2026-12-25 |
+| [020](#adr-020--estética-da-app) | Estética da app | Aceite | 2026-12-25 |
+| [021](#adr-021--logo-da-app) | Logo da app | Aceite | 2026-12-25 |
+| [022](#adr-022--ferramentas-do-claude-code-e-revisão-do-código) | Ferramentas do Claude Code e revisão do código | Aceite | 2026-12-25 |
 
 ## Decisões por tomar
 | ID | Decisão | Depende de |
@@ -782,3 +785,41 @@ que já existem.
 - Não encontrámos nenhuma app com este desenho, mas a ideia de juntar câmara e
   citrino existe em ilustrações e modelos à venda.
 - Antes de publicar, pesquisar marcas no INPI e no EUIPO.
+
+## ADR-022 — Ferramentas do Claude Code e revisão do código
+- **Estado:** Aceite
+- **Data:** 2026-12-25
+- **Issue:** #11
+- **Spike relacionado:** [009-claude-skills-agents.md](spikes/009-claude-skills-agents.md)
+
+### Contexto
+Era preciso escolher que skills e subagentes valem a pena. O utilizador não
+conta rever código, só se for mesmo necessário: quer uma app funcional e
+otimizada. A verificação do código não pode depender dessa leitura.
+
+### Opções consideradas
+1. **Instalar o plugin Ponytail** — traz regras, comandos de revisão e um painel
+   de custos. Contra: corre programas em cada sessão e mensagem, e os comandos
+   repetem o que já temos.
+2. **Não usar nada do Ponytail** — mais simples. Contra: perdem-se regras que as
+   nossas não tinham.
+3. **Trazer só as regras úteis**, escritas por nós. Contra: o teste não mediu
+   cada regra em separado.
+
+### Decisão
+**Opção 3.** Ficam:
+- as skills `/adr` e `/task` e o subagente `flutter-reviewer`;
+- três regras em [conventions.md](conventions.md#antes-de-escrever-código):
+  procurar antes de criar, corrigir a causa, marcar os atalhos.
+
+O código da app é revisto pelo `flutter-reviewer` antes de cada PR. O utilizador
+aprova pelo que muda na app e pelo que ficou por verificar. O merge continua a
+precisar da aprovação escrita (ADR-007).
+
+### Consequências
+- Cada PR tem de explicar o que muda para quem usa a app, sem obrigar a ler o
+  código, e avisar quando for mesmo preciso que o utilizador o leia.
+- Ninguém além do Claude lê o código por norma, por isso há erros que podem
+  passar. Os testes, o CI e ver a app a correr pesam mais.
+- Cada revisão gasta limite de uso do Claude (68 a 119 mil tokens nas duas
+  primeiras).

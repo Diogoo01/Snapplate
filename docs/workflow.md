@@ -1,14 +1,17 @@
 # Fluxo de trabalho
 
 ## Ciclo de uma task
+A skill `/task` conduz estes passos ([.claude/README.md](../.claude/README.md)).
+
 1. **Issue** — criada a partir do template (task, spike ou bug), com
    critério de aceitação.
 2. **Branch** — a partir da `main`: `tipo/NN-descricao`.
 3. **Trabalho** — commits pequenos (Conventional Commits).
 4. **PR** — descrição com `Closes #NN` e checklist do critério de aceitação.
 5. **CI** — build, testes unitários e lint têm de passar.
-6. **Revisão** — o utilizador revê o diff e aprova por escrito (ex.: "aprovado")
-   (no futuro, também um subagente revisor).
+6. **Revisão** — com código da app, o subagente `flutter-reviewer` revê antes do
+   PR. O PR explica o que muda na app e o que falta verificar; o utilizador
+   aprova por escrito (ex.: "aprovado"), sem ter de ler o código (ADR-022).
 7. **Merge** — o Claude faz squash merge na `main` e apaga a branch, só depois
    da aprovação explícita desse PR (ADR-007). A issue fecha e passa a *Done*
    no board automaticamente.
