@@ -838,17 +838,25 @@ tema escuro não agradou. Era também preciso lugar para o Perfil.
 - **Cor no tema escuro:** azul-noite `#18233F` (rejeitado) · azul-ardósia ·
   creme · grafite quente `#3A3632`.
 - **Câmara:** botão à parte ao lado da ilha (rejeitado) · botão flutuante acima
-  da ilha (rejeitado) · dentro da ilha.
+  da ilha (rejeitado) · dentro da ilha num círculo laranja (parecia o ecrã
+  selecionado) · dentro da ilha, igual aos outros botões.
+- **No mercado:** Vivino, Cal AI e SnapCalorie destacam o botão principal fora da
+  linha dos separadores; Instagram e Pinterest usam um **+** simples no topo.
+  Onde a barra se vê, a cor desse botão não marca o ecrã atual.
 - **Botões:** com nome por baixo · só ícones, como nas apps atuais.
 
 ### Decisão
 - Quatro ícones à mesma distância: Início, Receitas, câmara e Perfil.
 - Grafite quente no tema escuro; branco com sombra suave no claro.
-- O ecrã atual tem o ícone laranja e um ponto por baixo.
+- O ecrã atual tem o ícone preenchido, a laranja, e um ponto por baixo.
+- A câmara é um ícone simples com um **+**. O laranja só aparece no ecrã atual.
 
 ### Consequências
 - Sem nomes à vista, cada ícone tem de ser evidente. O nome continua disponível
   para leitores de ecrã e ao manter o dedo no botão.
+- A câmara fica menos evidente nas Receitas e no Perfil. O Início mantém o botão
+  grande "Tirar foto".
+- O ícone das Receitas é igual vazio e preenchido: só mudam a cor e o ponto.
 - No tema claro o ícone ativo usa um laranja mais escuro (`#B8531A`), porque o
   da app não tem contraste suficiente sobre branco.
 - Em ecrãs muito pequenos a ilha encolhe ligeiramente para caber.

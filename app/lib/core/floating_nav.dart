@@ -37,26 +37,44 @@ class FloatingNav extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: vertical ? 8 : 14,
           children: [
-            _tab(context, 0, Icons.home_outlined, 'Início'),
-            _tab(context, 1, Icons.restaurant_rounded, 'Receitas'),
+            _tab(context, 0, Icons.home_outlined, Icons.home, 'Início'),
+            _tab(
+              context,
+              1,
+              Icons.restaurant_rounded,
+              Icons.restaurant_rounded,
+              'Receitas',
+            ),
+            // An action, not a tab: plain, so it never looks like the current one.
             IconButton(
               onPressed: onCamera,
               tooltip: 'Tirar foto',
               style: IconButton.styleFrom(
-                backgroundColor: AppColors.accent,
-                foregroundColor: AppColors.onAccent,
+                foregroundColor: context.colors.navMuted,
                 fixedSize: _button,
               ),
-              icon: const Icon(Icons.photo_camera_outlined),
+              icon: const Icon(Icons.add_a_photo_outlined),
             ),
-            _tab(context, 2, Icons.person_outline_rounded, 'Perfil'),
+            _tab(
+              context,
+              2,
+              Icons.person_outline_rounded,
+              Icons.person_rounded,
+              'Perfil',
+            ),
           ],
         ),
       ),
     ),
   );
 
-  Widget _tab(BuildContext context, int tab, IconData icon, String label) {
+  Widget _tab(
+    BuildContext context,
+    int tab,
+    IconData icon,
+    IconData selectedIcon,
+    String label,
+  ) {
     final selected = tab == index;
     final colors = context.colors;
     return MergeSemantics(
@@ -72,7 +90,7 @@ class FloatingNav extends StatelessWidget {
                 foregroundColor: selected ? colors.navActive : colors.navMuted,
                 fixedSize: _button,
               ),
-              icon: Icon(icon),
+              icon: Icon(selected ? selectedIcon : icon),
             ),
             if (selected)
               Container(

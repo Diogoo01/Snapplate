@@ -225,6 +225,28 @@ void main() {
     });
   }
 
+  testWidgets('only the current tab uses the accent', (tester) async {
+    await start(tester);
+    Color? colour(String label) => IconTheme.of(
+      tester.element(
+        find.descendant(of: find.byTooltip(label), matching: find.byType(Icon)),
+      ),
+    ).color;
+    for (final current in ['Receitas', 'Perfil', 'Início']) {
+      await tester.tap(find.byTooltip(current));
+      await tester.pumpAndSettle();
+      for (final label in ['Início', 'Receitas', 'Tirar foto', 'Perfil']) {
+        expect(
+          colour(label),
+          label == current
+              ? AppColors.light.navActive
+              : AppColors.light.navMuted,
+          reason: '$label while on $current',
+        );
+      }
+    }
+  });
+
   testWidgets('the profile tab opens and is marked as selected', (
     tester,
   ) async {
