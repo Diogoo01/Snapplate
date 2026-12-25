@@ -231,6 +231,7 @@ void main() {
   ) async {
     await start(tester);
     tester.view.padding = const FakeViewPadding(bottom: 48);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 48);
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byType(FloatingNav)).bottom, 740 - 48 - 16);
   });

@@ -37,7 +37,7 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 ## Decisões por tomar
 | ID | Decisão | Depende de |
 |---|---|---|
-| D-CONTAS | Login e dados na nuvem: Firebase ou Supabase | Spike por criar |
+| D-CONTAS | Login e dados na nuvem: Firebase ou Supabase | Spike (#48) |
 | D17 | Testes de UI | S8 |
 | D-DIAG | Ferramenta de diagramas | — |
 

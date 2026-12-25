@@ -317,6 +317,40 @@ void main() {
     expect(service.saved.name, 'Ana');
   });
 
+  testWidgets('the closing keyboard does not move the navigation', (
+    tester,
+  ) async {
+    await start(tester);
+    tester.view.padding = const FakeViewPadding(top: 40, bottom: 24);
+    tester.view.viewPadding = const FakeViewPadding(top: 40, bottom: 24);
+    await openProfile(tester);
+    Rect nav() => tester.getRect(find.byType(FloatingNav));
+    final before = nav();
+    await tapText(tester, 'Adiciona o teu nome');
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    tester.view.padding = const FakeViewPadding(top: 40);
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Guardar'); // back in the profile, keyboard still up
+    expect(find.text('Terminar sessão'), findsOneWidget);
+    expect(nav(), before);
+  });
+
+  testWidgets('on its side, the whole profile fits without scrolling', (
+    tester,
+  ) async {
+    await start(tester, size: const Size(800, 360));
+    tester.view.padding = const FakeViewPadding(top: 40, bottom: 24);
+    tester.view.viewPadding = const FakeViewPadding(top: 40, bottom: 24);
+    await openProfile(tester);
+    for (final item in [
+      find.byType(OutlinedButton),
+      find.text('Sobre'),
+      find.text('Editar dados pessoais'),
+    ]) {
+      expect(tester.getRect(item).bottom, lessThanOrEqualTo(360 - 24 - 8));
+    }
+  });
+
   testWidgets('tapping save twice closes only one page', (tester) async {
     await start(tester);
     await openProfile(tester);

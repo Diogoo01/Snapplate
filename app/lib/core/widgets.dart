@@ -78,13 +78,19 @@ void showMessage(BuildContext context, String text, {bool aboveNav = false}) {
 
 /// A page whose messages stay on it, instead of following to the next page.
 class MessagePage extends StatelessWidget {
-  const MessagePage({super.key, required this.child});
+  const MessagePage({
+    super.key,
+    required this.child,
+    this.resizeForKeyboard = true,
+  });
 
   final Widget child;
+  final bool resizeForKeyboard;
 
   @override
-  Widget build(BuildContext context) =>
-      ScaffoldMessenger(child: Scaffold(body: child));
+  Widget build(BuildContext context) => ScaffoldMessenger(
+    child: Scaffold(resizeToAvoidBottomInset: resizeForKeyboard, body: child),
+  );
 }
 
 /// Until the app talks to the backend, results do not depend on the photo.

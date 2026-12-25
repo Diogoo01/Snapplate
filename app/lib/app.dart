@@ -126,6 +126,9 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final landscape = isLandscape(context);
     return Scaffold(
+      // Nothing is typed here. A keyboard still closing from another page would
+      // push the navigation up.
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
           IndexedStack(
@@ -135,6 +138,7 @@ class _AppShellState extends State<AppShell> {
               HomeScreen(key: const PageStorageKey('home'), onPick: _pick),
               RecipesScreen(key: PageStorageKey('recipes $_round')),
               MessagePage(
+                resizeForKeyboard: false,
                 child: ProfileScreen(
                   key: const PageStorageKey('profile'),
                   version: widget.version,
@@ -143,6 +147,7 @@ class _AppShellState extends State<AppShell> {
             ],
           ),
           SafeArea(
+            maintainBottomViewPadding: true,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Align(

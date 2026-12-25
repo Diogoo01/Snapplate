@@ -33,8 +33,24 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final profile = context.watch<ProfileViewModel>().profile;
     final chosen = profile.restrictions.length;
+    final landscape = isLandscape(context);
+    // Shortcut: only a message; revisit when the app has accounts.
+    final signOut = OutlinedButton.icon(
+      onPressed: () =>
+          showMessage(context, 'Disponível em breve', aboveNav: true),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: context.colors.danger,
+        side: BorderSide(color: context.colors.danger, width: 1.5),
+        minimumSize: const Size.fromHeight(52),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        textStyle: context.text.labelLarge,
+      ),
+      icon: const Icon(Icons.logout_rounded),
+      label: const Text('Terminar sessão'),
+    );
     return AdaptivePage(
       reserveForNav: true,
+      footer: landscape ? signOut : null, // the right column is full
       lead: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -113,23 +129,7 @@ class ProfileScreen extends StatelessWidget {
               value: version.isEmpty ? '' : 'Versão $version',
             ),
           ),
-          const SizedBox(height: 16),
-          // Shortcut: only a message; revisit when the app has accounts.
-          OutlinedButton.icon(
-            onPressed: () =>
-                showMessage(context, 'Disponível em breve', aboveNav: true),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: context.colors.danger,
-              side: BorderSide(color: context.colors.danger, width: 1.5),
-              minimumSize: const Size.fromHeight(52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              textStyle: context.text.labelLarge,
-            ),
-            icon: const Icon(Icons.logout_rounded),
-            label: const Text('Terminar sessão'),
-          ),
+          if (!landscape) ...[const SizedBox(height: 16), signOut],
         ],
       ),
     );
