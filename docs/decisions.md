@@ -34,6 +34,7 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | [023](#adr-023--ilha-de-navegação-só-com-ícones) | Ilha de navegação só com ícones | Aceite | 2026-12-25 |
 | [024](#adr-024--dados-do-perfil-com-shared_preferences) | Dados do Perfil com `shared_preferences` | Aceite | 2026-12-25 |
 | [025](#adr-025--versão-da-app-em-cada-entrega) | Versão da app em cada entrega | Aceite | 2026-12-25 |
+| [026](#adr-026--várias-fotos-na-mesma-lista) | Várias fotos na mesma lista | Aceite | 2026-12-25 |
 
 ## Decisões por tomar
 | ID | Decisão | Depende de |
@@ -924,3 +925,37 @@ PRs que não mudam a app (documentação, CI, ferramentas) não mexem na versão
 - Dois PRs abertos ao mesmo tempo podem escolher o mesmo número: o segundo
   acerta-o antes do merge.
 - O Perfil sai como 0.2.0, num PR à parte.
+
+## ADR-026 — Várias fotos na mesma lista
+- **Estado:** Aceite
+- **Data:** 2026-12-25
+- **Issue:** #54
+
+### Contexto
+Os ingredientes estão no frigorífico, na despensa e no congelador, e uma foto não
+apanha tudo. O MVP previa só uma foto, e uma segunda recomeçava a lista.
+
+### Opções consideradas
+1. **A lista cresce foto a foto** — cada foto é analisada logo e junta-se à
+   lista. Vê-se o que falta, e quem só quer uma foto não perde tempo. Contra: há
+   uma espera e um pedido à IA por foto.
+2. **Primeiro as fotos, depois a análise** — um só pedido e uma só espera.
+   Contra: só no fim se sabe o que ficou por reconhecer, e falta testar o acerto
+   com várias fotos juntas.
+3. **Uma só foto** — fica como está, e o resto escreve-se à mão. Contra: dá mais
+   trabalho a quem usa.
+
+### Decisão
+**Opção 1**, com estas regras:
+- um ingrediente que apareça em mais do que uma foto fica uma só vez, no grupo
+  por rever. A app não soma, porque pode ser o mesmo;
+- se uma foto falhar, a lista mantém-se;
+- no máximo 5 fotos por lista;
+- a lista serve para uma refeição e não é guardada de um dia para o outro.
+
+### Consequências
+- Cada foto gasta um dos 500 pedidos por dia do plano gratuito, partilhados por
+  todos os utilizadores ([ADR-009](#adr-009--modelo-de-visão-gemini-35-flash-lite-via-gemini-api)).
+- O mesmo ingrediente com nomes diferentes em duas fotos pode aparecer repetido;
+  o utilizador remove-o na revisão.
+- Fica por fazer na issue #54.

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/adaptive_page.dart';
 import '../core/app_theme.dart';
 import '../core/widgets.dart';
 import 'ingredient.dart';
@@ -141,8 +142,6 @@ class _Pending extends StatelessWidget {
       ),
       child: Text('Está certo', semanticsLabel: '${item.name} está certo'),
     );
-    // Side by side, large words would break in the middle.
-    final largeText = MediaQuery.textScalerOf(context).scale(16) > 21;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -156,7 +155,7 @@ class _Pending extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        if (largeText) ...[
+        if (isLargeText(context)) ...[
           confirm,
           const SizedBox(height: 8),
           correct,

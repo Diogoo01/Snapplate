@@ -15,7 +15,8 @@ utilizador, com as calorias por dose.
 - **Custo zero:** só serviços com plano gratuito.
 
 ## MVP
-1. **Foto** — tirar ou escolher uma foto. Antes de tirar a foto, a app mostra
+1. **Foto** — tirar ou escolher uma ou mais fotos, que se juntam na mesma
+   lista ([ADR-026](decisions.md#adr-026--várias-fotos-na-mesma-lista)). Antes de tirar a foto, a app mostra
    um aviso curto sobre como tirar uma boa foto aos ingredientes (boa luz,
    porta aberta, ingredientes visíveis e não tapados).
 2. **Revisão de ingredientes** — a app identifica os ingredientes e o
