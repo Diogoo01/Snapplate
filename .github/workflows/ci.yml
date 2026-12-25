@@ -33,6 +33,18 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
+      # Spike S8: what the CI drew, to compare with the images in the repository.
+      - if: failure()
+        run: |
+          flutter test --update-goldens test/golden_test.dart
+          flutter test test/golden_test.dart
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-failures
+          path: |
+            app/test/failures/
+            app/test/goldens/
       # The build comes last: it is the slowest step.
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
