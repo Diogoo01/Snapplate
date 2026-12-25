@@ -12,6 +12,7 @@ import 'ingredients/ingredients_view_model.dart';
 import 'photo/home_screen.dart';
 import 'photo/photo_service.dart';
 import 'photo/photo_view_model.dart';
+import 'profile/profile_screen.dart';
 import 'recipes/recipe_repository.dart';
 import 'recipes/recipes_screen.dart';
 import 'recipes/recipes_view_model.dart';
@@ -52,7 +53,7 @@ class SnapplateApp extends StatelessWidget {
   );
 }
 
-/// The two tabs, the floating navigation and the photo flow.
+/// The three tabs, the floating navigation and the photo flow.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -115,6 +116,7 @@ class _AppShellState extends State<AppShell> {
             children: [
               HomeScreen(key: const PageStorageKey('home'), onPick: _pick),
               RecipesScreen(key: PageStorageKey('recipes $_round')),
+              const ProfileScreen(key: PageStorageKey('profile')),
             ],
           ),
           SafeArea(

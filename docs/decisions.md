@@ -31,6 +31,7 @@ mudar, cria-se uma nova ADR que a **substitui** e a antiga passa a
 | [020](#adr-020--estética-da-app) | Estética da app | Aceite | 2026-12-25 |
 | [021](#adr-021--logo-da-app) | Logo da app | Aceite | 2026-12-25 |
 | [022](#adr-022--ferramentas-do-claude-code-e-revisão-do-código) | Ferramentas do Claude Code e revisão do código | Aceite | 2026-12-25 |
+| [023](#adr-023--ilha-de-navegação-só-com-ícones) | Ilha de navegação só com ícones | Aceite | 2026-12-25 |
 
 ## Decisões por tomar
 | ID | Decisão | Depende de |
@@ -746,7 +747,7 @@ e com o telemóvel deitado.
   laranja, sempre com texto escuro por cima.
 - Tema escuro com a mesma estrutura, que segue a definição do telemóvel.
 - IBM Plex Sans, incluída na app.
-- Barra flutuante em baixo; com o telemóvel deitado passa para o lado direito
+- Barra flutuante em baixo (aspeto revisto na ADR-023); com o telemóvel deitado passa para o lado direito
   e os ecrãs ficam com duas colunas.
 - Receitas sem fotografias: não temos fotos reais dos pratos.
 
@@ -823,3 +824,31 @@ precisar da aprovação escrita (ADR-007).
   passar. Os testes, o CI e ver a app a correr pesam mais.
 - Cada revisão gasta limite de uso do Claude (68 a 119 mil tokens nas duas
   primeiras).
+
+## ADR-023 — Ilha de navegação só com ícones
+- **Estado:** Aceite
+- **Data:** 2026-12-25
+- **Issue:** #40
+
+### Contexto
+Ao usar a app num telemóvel real, a ilha da ADR-020 pareceu confusa e a cor no
+tema escuro não agradou. Era também preciso lugar para o Perfil.
+
+### Opções consideradas
+- **Cor no tema escuro:** azul-noite `#18233F` (rejeitado) · azul-ardósia ·
+  creme · grafite quente `#3A3632`.
+- **Câmara:** botão à parte ao lado da ilha (rejeitado) · botão flutuante acima
+  da ilha (rejeitado) · dentro da ilha.
+- **Botões:** com nome por baixo · só ícones, como nas apps atuais.
+
+### Decisão
+- Quatro ícones à mesma distância: Início, Receitas, câmara e Perfil.
+- Grafite quente no tema escuro; branco com sombra suave no claro.
+- O ecrã atual tem o ícone laranja e um ponto por baixo.
+
+### Consequências
+- Sem nomes à vista, cada ícone tem de ser evidente. O nome continua disponível
+  para leitores de ecrã e ao manter o dedo no botão.
+- No tema claro o ícone ativo usa um laranja mais escuro (`#B8531A`), porque o
+  da app não tem contraste suficiente sobre branco.
+- Em ecrãs muito pequenos a ilha encolhe ligeiramente para caber.
