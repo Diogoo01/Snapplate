@@ -21,7 +21,7 @@ Future<void> main() async {
   runApp(
     SnapplateApp(
       photoService: ImagePickerPhotoService(),
-      ingredientService: const SampleIngredientService(),
+      ingredientService: SampleIngredientService(),
       recipeService: const SampleRecipeService(),
       profileService: profileService,
       profile: profile,

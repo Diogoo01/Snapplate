@@ -3,11 +3,15 @@ import 'package:provider/provider.dart';
 
 import '../core/adaptive_page.dart';
 import '../core/app_theme.dart';
+import '../core/options_sheet.dart';
 import '../core/widgets.dart';
+import '../photo/photo_service.dart';
+import '../photo/photo_view_model.dart';
 import 'ingredient.dart';
 import 'ingredient_sheet.dart';
 import 'ingredients_view_model.dart';
 import 'pending_ingredients.dart';
+import 'photo_strip.dart';
 
 /// Pops with the confirmed ingredients, or null if the user goes back.
 class IngredientsScreen extends StatelessWidget {
@@ -27,6 +31,34 @@ class IngredientsScreen extends StatelessWidget {
     if (item != null && context.mounted) model.add(item);
   }
 
+  Future<void> _addPhoto(BuildContext context) async {
+    final model = context.read<IngredientsViewModel>();
+    final photos = context.read<PhotoViewModel>();
+    final source = await showOptionsSheet<PhotoSource>(
+      context,
+      title: 'Outra foto',
+      options: const [
+        (
+          value: PhotoSource.camera,
+          label: 'Tirar foto',
+          icon: Icons.photo_camera_outlined,
+        ),
+        (
+          value: PhotoSource.gallery,
+          label: 'Escolher da galeria',
+          icon: Icons.photo_library_outlined,
+        ),
+      ],
+    );
+    if (source == null) return;
+    final photo = await photos.pick(source);
+    if (photo != null) {
+      await model.addPhoto(photo);
+    } else {
+      model.reportPickError(photos.takeError());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final model = context.watch<IngredientsViewModel>();
@@ -36,7 +68,7 @@ class IngredientsScreen extends StatelessWidget {
     return Scaffold(
       body: AdaptivePage(
         onBack: () => Navigator.pop(context),
-        lead: _Lead(model: model),
+        lead: _Lead(model: model, onAddPhoto: () => _addPhoto(context)),
         body: switch (model.status) {
           LoadStatus.loading => const LoadStateView.loading(
             'A procurar ingredientes…',
@@ -109,9 +141,10 @@ class IngredientsScreen extends StatelessWidget {
 }
 
 class _Lead extends StatelessWidget {
-  const _Lead({required this.model});
+  const _Lead({required this.model, required this.onAddPhoto});
 
   final IngredientsViewModel model;
+  final VoidCallback onAddPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -131,26 +164,16 @@ class _Lead extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(child: Text(title, style: context.text.headlineMedium)),
-            const SizedBox(width: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.memory(
-                model.photo,
-                width: 56,
-                height: 56,
-                fit: BoxFit.cover,
-                semanticLabel: 'A tua foto',
-                errorBuilder: (_, _, _) => const SizedBox.square(dimension: 56),
-              ),
-            ),
-          ],
+        Semantics(
+          container: true,
+          liveRegion: true, // says the new count once a photo is read
+          child: Text(title, style: context.text.headlineMedium),
         ),
         const SizedBox(height: 8),
         Text(hint, style: context.text.bodyMedium),
         const SampleDataNote(),
+        const SizedBox(height: 14),
+        PhotoStrip(model: model, onAdd: onAddPhoto),
       ],
     );
   }

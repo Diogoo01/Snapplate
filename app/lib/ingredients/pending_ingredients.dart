@@ -34,8 +34,20 @@ class _PendingIngredientsState extends State<PendingIngredients> {
   /// A double tap must not confirm an ingredient that nobody looked at.
   void _confirm(int index) {
     if (_pause?.isActive ?? false) return;
-    _pause = Timer(PendingIngredients.pause, () {});
+    _startPause();
     widget.onConfirm(index);
+  }
+
+  void _startPause() {
+    _pause?.cancel();
+    _pause = Timer(PendingIngredients.pause, () {});
+  }
+
+  /// A photo that has just been read can move the buttons under the finger.
+  @override
+  void didUpdateWidget(PendingIngredients oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.items.length > oldWidget.items.length) _startPause();
   }
 
   @override
@@ -48,6 +60,9 @@ class _PendingIngredientsState extends State<PendingIngredients> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final one = widget.items.length == 1;
+    final repeated = widget.items.first.$2.repeated;
+    // Said once when it is the same for all, otherwise next to each one.
+    final sameReason = widget.items.every((e) => e.$2.repeated == repeated);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
       decoration: BoxDecoration(
@@ -79,12 +94,11 @@ class _PendingIngredientsState extends State<PendingIngredients> {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            one
-                ? 'Não o conseguimos ver bem na foto.'
-                : 'Não os conseguimos ver bem na foto.',
-            style: context.text.bodyMedium,
-          ),
+          if (sameReason)
+            Text(
+              _reason(repeated: repeated, one: one),
+              style: context.text.bodyMedium,
+            ),
           DividedColumn(
             children: [
               for (final (index, item) in widget.items)
@@ -92,6 +106,9 @@ class _PendingIngredientsState extends State<PendingIngredients> {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: _Pending(
                     item: item,
+                    reason: sameReason
+                        ? null
+                        : _reason(repeated: item.repeated, one: true),
                     onCorrect: () => widget.onCorrect(index),
                     onConfirm: () => _confirm(index),
                   ),
@@ -104,14 +121,24 @@ class _PendingIngredientsState extends State<PendingIngredients> {
   }
 }
 
+String _reason({required bool repeated, required bool one}) =>
+    switch ((repeated, one)) {
+      (true, true) => 'Apareceu em mais do que uma foto.',
+      (true, false) => 'Apareceram em mais do que uma foto.',
+      (false, true) => 'Não o conseguimos ver bem na foto.',
+      (false, false) => 'Não os conseguimos ver bem na foto.',
+    };
+
 class _Pending extends StatelessWidget {
   const _Pending({
     required this.item,
+    required this.reason,
     required this.onCorrect,
     required this.onConfirm,
   });
 
   final Ingredient item;
+  final String? reason;
   final VoidCallback onCorrect;
   final VoidCallback onConfirm;
 
@@ -154,6 +181,8 @@ class _Pending extends StatelessWidget {
             Text(item.quantityLabel, style: context.text.bodyMedium),
           ],
         ),
+        if (reason case final reason?)
+          Text(reason, style: context.text.bodyMedium),
         const SizedBox(height: 10),
         if (isLargeText(context)) ...[
           confirm,

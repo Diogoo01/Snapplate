@@ -116,48 +116,26 @@ class _Lead extends StatelessWidget {
   );
 }
 
-class _Error extends StatefulWidget {
+class _Error extends StatelessWidget {
   const _Error(this.text);
 
   final String text;
 
   @override
-  State<_Error> createState() => _ErrorState();
-}
-
-class _ErrorState extends State<_Error> {
-  @override
-  void initState() {
-    super.initState();
-    _bringIntoView();
-  }
-
-  /// The same error again.
-  @override
-  void didUpdateWidget(_Error oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _bringIntoView();
-  }
-
-  /// With large text it can be off screen, and nothing would seem to happen.
-  void _bringIntoView() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) Scrollable.ensureVisible(context);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: Semantics(
-      container: true,
-      liveRegion: true, // screen readers announce it
-      child: Row(
-        children: [
-          const Icon(Icons.error_outline_rounded, size: 20),
-          const SizedBox(width: 8),
-          Expanded(child: Text(widget.text, style: context.text.bodyLarge)),
-        ],
+  Widget build(BuildContext context) => BringIntoView(
+    onEveryUpdate: true, // the same error again
+    child: Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Semantics(
+        container: true,
+        liveRegion: true, // screen readers announce it
+        child: Row(
+          children: [
+            const Icon(Icons.error_outline_rounded, size: 20),
+            const SizedBox(width: 8),
+            Expanded(child: Text(text, style: context.text.bodyLarge)),
+          ],
+        ),
       ),
     ),
   );

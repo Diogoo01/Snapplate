@@ -144,3 +144,48 @@ class LoadStateView extends StatelessWidget {
     ),
   );
 }
+
+/// Scrolls until [child] shows. With large text a message can be off screen,
+/// and nothing would seem to happen.
+class BringIntoView extends StatefulWidget {
+  const BringIntoView({
+    super.key,
+    required this.child,
+    this.onEveryUpdate = false,
+  });
+
+  final Widget child;
+
+  /// Otherwise only when it appears.
+  final bool onEveryUpdate;
+
+  @override
+  State<BringIntoView> createState() => _BringIntoViewState();
+}
+
+class _BringIntoViewState extends State<BringIntoView> {
+  @override
+  void initState() {
+    super.initState();
+    _show();
+  }
+
+  @override
+  void didUpdateWidget(BringIntoView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.onEveryUpdate) _show();
+  }
+
+  void _show() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    // The top wins when it is taller than the screen, so it goes last.
+    for (final policy in [
+      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    ]) {
+      if (mounted) Scrollable.ensureVisible(context, alignmentPolicy: policy);
+    }
+  });
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

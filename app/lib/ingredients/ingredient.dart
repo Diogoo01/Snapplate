@@ -10,6 +10,7 @@ class Ingredient {
     required this.amount,
     required this.unit,
     this.confidence = 1,
+    this.repeated = false,
   });
 
   /// Below this, the user has to confirm the ingredient.
@@ -20,7 +21,22 @@ class Ingredient {
   final String unit;
   final double confidence;
 
-  bool get needsConfirmation => confidence < confidenceThreshold;
+  /// Seen in more than one photo. Nobody but the user knows if it is the same.
+  final bool repeated;
+
+  bool get needsConfirmation => repeated || confidence < confidenceThreshold;
+
+  bool sameNameAs(Ingredient other) =>
+      name.trim().toLowerCase() == other.name.trim().toLowerCase();
+
+  /// Keeps the quantity it already had.
+  Ingredient seenAgain() => Ingredient(
+    name: name,
+    amount: amount,
+    unit: unit,
+    confidence: confidence,
+    repeated: true,
+  );
 
   /// Edited or confirmed by the user, so there is no doubt left.
   Ingredient confirmed({String? name, double? amount, String? unit}) =>

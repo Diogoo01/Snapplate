@@ -13,9 +13,7 @@ Future<void> start(
   WidgetTester tester, {
   Size size = portrait,
   FakePhotoService? photos,
-  IngredientService ingredients = const SampleIngredientService(
-    delay: Duration.zero,
-  ),
+  IngredientService? ingredients,
   FakeProfileService? profile,
   RecipeService recipes = const SampleRecipeService(delay: Duration.zero),
 }) async {
@@ -25,7 +23,8 @@ Future<void> start(
   await tester.pumpWidget(
     SnapplateApp(
       photoService: photos ?? FakePhotoService(),
-      ingredientService: ingredients,
+      ingredientService:
+          ingredients ?? SampleIngredientService(delay: Duration.zero),
       recipeService: recipes,
       profileService: profile ??= FakeProfileService(),
       profile: profile.saved,
