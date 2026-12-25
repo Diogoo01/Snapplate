@@ -157,7 +157,11 @@ SystemUiOverlayStyle systemBars(Brightness brightness) =>
             : SystemUiOverlayStyle.light)
         .copyWith(
           statusBarColor: const Color(0x00000000),
-          systemNavigationBarColor: const Color(0x00000000),
+          // Not transparent: before Android 15 the window background would show,
+          // and it keeps the old colour when the theme changes.
+          systemNavigationBarColor: brightness == Brightness.light
+              ? AppColors.light.background
+              : AppColors.dark.background,
           // Android's own scrim keeps the old colour when the theme changes.
           systemNavigationBarContrastEnforced: false,
           // SystemUiOverlayStyle.dark leaves these light.

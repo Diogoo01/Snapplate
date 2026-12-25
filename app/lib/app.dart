@@ -118,16 +118,18 @@ class _AppShellState extends State<AppShell> {
             ],
           ),
           SafeArea(
-            minimum: const EdgeInsets.all(16),
-            child: Align(
-              alignment: landscape
-                  ? Alignment.centerRight
-                  : Alignment.bottomCenter,
-              child: FloatingNav(
-                index: _tab,
-                vertical: landscape,
-                onSelect: (tab) => setState(() => _tab = tab),
-                onCamera: () => _pick(PhotoSource.camera),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Align(
+                alignment: landscape
+                    ? Alignment.centerRight
+                    : Alignment.bottomCenter,
+                child: FloatingNav(
+                  index: _tab,
+                  vertical: landscape,
+                  onSelect: (tab) => setState(() => _tab = tab),
+                  onCamera: () => _pick(PhotoSource.camera),
+                ),
               ),
             ),
           ),

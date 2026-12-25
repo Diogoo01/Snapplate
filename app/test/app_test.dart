@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snapplate/app.dart';
 import 'package:snapplate/core/app_theme.dart';
+import 'package:snapplate/core/floating_nav.dart';
 import 'package:snapplate/ingredients/ingredient_repository.dart';
 import 'package:snapplate/recipes/recipe_repository.dart';
 
@@ -198,12 +199,21 @@ void main() {
     expect(tester.getBottomLeft(remove).dy, 740 - 300 - 16);
   });
 
+  testWidgets('the navigation keeps a gap above the system bar', (
+    tester,
+  ) async {
+    await start(tester);
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byType(FloatingNav)).bottom, 740 - 48 - 16);
+  });
+
   testWidgets('system bar icons contrast with the theme', (tester) async {
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await start(tester);
-    for (final (theme, icons) in [
-      (Brightness.light, Brightness.dark),
-      (Brightness.dark, Brightness.light),
+    for (final (theme, icons, colors) in [
+      (Brightness.light, Brightness.dark, AppColors.light),
+      (Brightness.dark, Brightness.light, AppColors.dark),
     ]) {
       tester.platformDispatcher.platformBrightnessTestValue = theme;
       await tester.pumpAndSettle();
@@ -211,6 +221,7 @@ void main() {
       expect(style.statusBarIconBrightness, icons);
       expect(style.systemNavigationBarIconBrightness, icons);
       expect(style.systemNavigationBarContrastEnforced, isFalse);
+      expect(style.systemNavigationBarColor, colors.background);
     }
   });
 
