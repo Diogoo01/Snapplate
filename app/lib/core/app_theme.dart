@@ -10,6 +10,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.ink,
     required this.muted,
     required this.line,
+    required this.nav,
+    required this.navMuted,
+    required this.navActive,
   });
 
   static const light = AppColors(
@@ -18,6 +21,9 @@ class AppColors extends ThemeExtension<AppColors> {
     ink: Color(0xFF282624),
     muted: Color(0xFF6B665E),
     line: Color(0xFFE8E3D7),
+    nav: Color(0xFFFFFFFF),
+    navMuted: Color(0xFF6B665E),
+    navActive: Color(0xFFB8531A), // the accent is too pale on white
   );
 
   static const dark = AppColors(
@@ -26,17 +32,24 @@ class AppColors extends ThemeExtension<AppColors> {
     ink: Color(0xFFF4F0E8),
     muted: Color(0xFFADA69B),
     line: Color(0xFF423D37),
+    nav: Color(0xFF3A3632),
+    navMuted: Color(0xFFC2BBB0),
+    navActive: accent,
   );
 
   /// The single accent. White on it is hard to read, so text uses [onAccent].
   static const accent = Color(0xFFFC9C65);
   static const onAccent = Color(0xFF282624);
+  static const navShadow = Color(0x80282624);
 
   final Color background;
   final Color surface;
   final Color ink;
   final Color muted;
   final Color line;
+  final Color nav;
+  final Color navMuted;
+  final Color navActive;
 
   @override
   AppColors copyWith({
@@ -45,12 +58,18 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? ink,
     Color? muted,
     Color? line,
+    Color? nav,
+    Color? navMuted,
+    Color? navActive,
   }) => AppColors(
     background: background ?? this.background,
     surface: surface ?? this.surface,
     ink: ink ?? this.ink,
     muted: muted ?? this.muted,
     line: line ?? this.line,
+    nav: nav ?? this.nav,
+    navMuted: navMuted ?? this.navMuted,
+    navActive: navActive ?? this.navActive,
   );
 
   @override
@@ -62,6 +81,9 @@ class AppColors extends ThemeExtension<AppColors> {
       ink: Color.lerp(ink, other.ink, t)!,
       muted: Color.lerp(muted, other.muted, t)!,
       line: Color.lerp(line, other.line, t)!,
+      nav: Color.lerp(nav, other.nav, t)!,
+      navMuted: Color.lerp(navMuted, other.navMuted, t)!,
+      navActive: Color.lerp(navActive, other.navActive, t)!,
     );
   }
 }

@@ -155,6 +155,8 @@ void main() {
         expect(ratio(c.ink, surface), greaterThan(4.5));
         expect(ratio(c.muted, surface), greaterThan(4.5));
       }
+      expect(ratio(c.navMuted, c.nav), greaterThan(4.5));
+      expect(ratio(c.navActive, c.nav), greaterThan(4.5));
     }
     expect(ratio(AppColors.onAccent, AppColors.accent), greaterThan(4.5));
   });
@@ -197,6 +199,69 @@ void main() {
     await tester.ensureVisible(remove);
     await tester.pumpAndSettle();
     expect(tester.getBottomLeft(remove).dy, 740 - 300 - 16);
+  });
+
+  for (final (name, size) in [
+    ('portrait', portrait),
+    ('landscape', landscape),
+    ('small phone', const Size(320, 568)),
+    ('small phone on its side', const Size(568, 320)),
+  ]) {
+    testWidgets('navigation buttons are evenly spaced: $name', (tester) async {
+      await start(tester, size: size);
+      final nav = tester.getRect(find.byType(FloatingNav));
+      final along = size.width > size.height
+          ? (Offset o) => o.dy
+          : (Offset o) => o.dx;
+      final centres = [
+        for (final label in ['Início', 'Receitas', 'Tirar foto', 'Perfil'])
+          along(tester.getCenter(find.byTooltip(label))),
+      ];
+      final gaps = [for (var i = 1; i < 4; i++) centres[i] - centres[i - 1]];
+      expect(gaps, everyElement(moreOrLessEquals(gaps.first, epsilon: 0.1)));
+      // Free space between the outer buttons and the ends of the capsule.
+      expect(centres.first - along(nav.topLeft) - 26, greaterThan(12));
+      expect(along(nav.bottomRight) - centres.last - 26, greaterThan(12));
+    });
+  }
+
+  testWidgets('only the current tab uses the accent', (tester) async {
+    await start(tester);
+    Color? colour(String label) => IconTheme.of(
+      tester.element(
+        find.descendant(of: find.byTooltip(label), matching: find.byType(Icon)),
+      ),
+    ).color;
+    for (final current in ['Receitas', 'Perfil', 'Início']) {
+      await tester.tap(find.byTooltip(current));
+      await tester.pumpAndSettle();
+      for (final label in ['Início', 'Receitas', 'Tirar foto', 'Perfil']) {
+        expect(
+          colour(label),
+          label == current
+              ? AppColors.light.navActive
+              : AppColors.light.navMuted,
+          reason: '$label while on $current',
+        );
+      }
+    }
+  });
+
+  testWidgets('the profile tab opens and is marked as selected', (
+    tester,
+  ) async {
+    await start(tester);
+    await tester.tap(find.byTooltip('Perfil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Perfil'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byTooltip('Perfil')),
+      isSemantics(isSelected: true, isButton: true),
+    );
+    expect(
+      tester.getSemantics(find.byTooltip('Início')),
+      isSemantics(isSelected: false),
+    );
   });
 
   testWidgets('the navigation keeps a gap above the system bar', (
