@@ -19,9 +19,21 @@ class IngredientsViewModel extends ChangeNotifier {
 
   LoadStatus get status => _status;
   List<Ingredient> get items => List.unmodifiable(_items);
-  int get pendingCount => _items.where((i) => i.needsConfirmation).length;
+
+  /// Still to review, each with its position in [items].
+  List<(int, Ingredient)> get pending => [
+    for (final entry in _items.indexed)
+      if (entry.$2.needsConfirmation) entry,
+  ];
+
+  /// Nothing left to review, each with its position in [items].
+  List<(int, Ingredient)> get settled => [
+    for (final entry in _items.indexed)
+      if (!entry.$2.needsConfirmation) entry,
+  ];
+
   bool get canContinue =>
-      _status == LoadStatus.ready && _items.isNotEmpty && pendingCount == 0;
+      _status == LoadStatus.ready && _items.isNotEmpty && pending.isEmpty;
 
   Future<void> identify() async {
     _status = LoadStatus.loading;

@@ -60,10 +60,10 @@ void main() {
       expect(model.status, LoadStatus.loading);
       await pumpEventQueue();
 
-      expect(model.pendingCount, 1);
+      expect(model.pending.length, 1);
       expect(model.canContinue, isFalse);
       model.confirm(1);
-      expect(model.pendingCount, 0);
+      expect(model.pending.length, 0);
       expect(model.canContinue, isTrue);
     });
 

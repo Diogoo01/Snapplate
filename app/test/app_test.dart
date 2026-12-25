@@ -11,7 +11,7 @@ import 'fakes.dart';
 Future<void> walkThrough(WidgetTester tester) async {
   await tapText(tester, 'Tirar foto');
   expect(find.text('5 ingredientes'), findsOneWidget);
-  await tapText(tester, 'Confirmar');
+  await tapText(tester, 'Está certo');
   await tapText(tester, 'Ver receitas');
   expect(find.text('Escolhe o que vais cozinhar'), findsOneWidget);
   await tapText(tester, 'Omelete de queijo');
@@ -119,6 +119,7 @@ void main() {
       expect(ratio(c.danger, c.background), greaterThan(4.5));
       expect(ratio(c.navMuted, c.nav), greaterThan(4.5));
       expect(ratio(c.navActive, c.nav), greaterThan(4.5));
+      expect(ratio(c.navActive, c.surface), greaterThan(4.5));
     }
     expect(ratio(AppColors.onAccent, AppColors.accent), greaterThan(4.5));
   });
@@ -273,7 +274,7 @@ void main() {
     expect(top('Boa luz'), home);
 
     await tapText(tester, 'Tirar foto');
-    await tapText(tester, 'Confirmar');
+    await tapText(tester, 'Está certo');
     await tapText(tester, 'Ver receitas');
     // Each tab keeps its own position.
     await tester.drag(
@@ -301,7 +302,7 @@ void main() {
     const upright = Size(320, 568);
     await start(tester, size: upright);
     Future<void> newRecipes() async {
-      await tapText(tester, 'Confirmar');
+      await tapText(tester, 'Está certo');
       await tapText(tester, 'Ver receitas');
     }
 
@@ -333,7 +334,7 @@ void main() {
     await tapText(tester, 'Tirar foto');
     await tapText(tester, 'Ovos');
     await tapText(tester, 'Remover');
-    await tapText(tester, 'Confirmar');
+    await tapText(tester, 'Está certo');
     await tapText(tester, 'Ver receitas');
     expect(
       find.text('Tira outra foto e acrescenta à lista o que faltar.'),
@@ -346,7 +347,7 @@ void main() {
     await tapText(tester, 'Adicionar');
     await tester.enterText(find.byType(TextFormField).first, 'Ovos');
     await tapText(tester, 'Guardar');
-    await tapText(tester, 'Confirmar');
+    await tapText(tester, 'Está certo');
     await tapText(tester, 'Ver receitas');
     expect(find.text('Escolhe o que vais cozinhar'), findsOneWidget);
   });
@@ -359,7 +360,8 @@ void main() {
       ingredients: FakeIngredientService([eggs, doubtfulCheese]),
     );
     await tapText(tester, 'Tirar foto');
-    expect(find.bySemanticsLabel('Confirmar Queijo'), findsOneWidget);
+    expect(find.bySemanticsLabel('Queijo está certo'), findsOneWidget);
+    expect(find.bySemanticsLabel('Corrigir Queijo'), findsOneWidget);
   });
 
   testWidgets('errors are announced and recipes can be retried', (
