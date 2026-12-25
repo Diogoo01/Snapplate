@@ -12,7 +12,7 @@ do [template](_template.md).
 | S5 | [#6](https://github.com/Diogoo01/Snapplate/issues/6) | O Firebase AI Logic com App Check protege a chave sem backend? | 3 h | [Concluído](005-firebase-ai-logic.md) |
 | S6 | [#9](https://github.com/Diogoo01/Snapplate/issues/9) | Que forma de captura (plugins de Flutter) e que tamanho/compressão de imagem? | 2 h | [Concluído](006-image-capture.md) |
 | S7 | [#3](https://github.com/Diogoo01/Snapplate/issues/3) | Quanto custa (tempo) um CI Android no GitHub Actions? | 2 h | [Concluído](007-github-actions-ci.md) |
-| S8 | [#10](https://github.com/Diogoo01/Snapplate/issues/10) | Screenshot tests (golden tests do Flutter) correm bem no CI? | 2 h | Por iniciar |
+| S8 | [#10](https://github.com/Diogoo01/Snapplate/issues/10) | Screenshot tests (golden tests do Flutter) correm bem no CI? | 2 h | [Falta decidir](008-golden-tests.md) |
 | S9 | [#11](https://github.com/Diogoo01/Snapplate/issues/11) | Que skills/subagentes do Claude Code são úteis neste projeto? | 2 h | [Concluído](009-claude-skills-agents.md) |
 | S10 | [#1](https://github.com/Diogoo01/Snapplate/issues/1) | O fluxo GitHub Issues + Projects funciona para nós? | 1 h | [Concluído](010-github-issues.md) |
 | S11 | [#19](https://github.com/Diogoo01/Snapplate/issues/19) | O Maestro permite testes E2E simples da app, localmente e no CI, sem custos? | 2 h | Por iniciar (Fase 2) |
