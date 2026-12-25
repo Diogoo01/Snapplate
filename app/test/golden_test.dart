@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +13,8 @@ Future<void> loadIconFont() async {
   await font.load();
 }
 
+/// The images are the ones the CI draws. Other systems draw the edges of the
+/// letters differently, so the comparison only runs on Linux.
 void main() {
   setUpAll(() async {
     await loadAppFont();
@@ -42,7 +46,7 @@ void main() {
           find.byType(MaterialApp),
           matchesGoldenFile('goldens/$name.png'),
         );
-      });
+      }, skip: !Platform.isLinux);
     }
   }
 }

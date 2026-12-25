@@ -33,15 +33,20 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
-      # Spike S8: what the CI drew, to compare with the images in the repository.
-      - if: failure()
+      # Screens that changed: shows which, and keeps the images to look at and,
+      # if the change is wanted, to copy to test/goldens.
+      - if: failure() && hashFiles('app/test/failures/*') != ''
         run: |
+          {
+            echo "### Ecrãs que mudaram"
+            ls test/failures | sed -n 's/_testImage.png$//p' | sed 's/^/- /'
+            echo "As imagens estão no artefacto \`golden-images\`, no fim desta página."
+          } >> "$GITHUB_STEP_SUMMARY"
           flutter test --update-goldens test/golden_test.dart
-          flutter test test/golden_test.dart
-      - if: failure()
+      - if: failure() && hashFiles('app/test/failures/*') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: golden-failures
+          name: golden-images
           path: |
             app/test/failures/
             app/test/goldens/
